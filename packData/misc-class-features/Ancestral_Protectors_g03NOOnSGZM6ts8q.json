@@ -49,9 +49,7 @@
           "onlyOnce": false
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         }
       },
       "tint": "#ffffff",
@@ -67,9 +65,17 @@
             "value": "function.MISC.macros.classFeatures.ancestralProtectors,postAttackRoll",
             "priority": 20,
             "type": "custom",
-            "phase": "initial"
+            "phase": "initial",
+            "_id": "DkmUODLGjp8rHEZ7",
+            "conditions": "{}",
+            "replacement": ""
           }
-        ]
+        ],
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
       },
       "sort": 0,
       "start": null,

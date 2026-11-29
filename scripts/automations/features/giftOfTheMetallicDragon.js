@@ -35,15 +35,15 @@ export async function giftOfTheMetallicDragon({
   options,
 }) {
   // Default name of the feature
-  const DEFAULT_ITEM_NAME = 'Gift of the Metallic Dragon';
+  const DEFAULT_ITEM_NAME = "Gift of the Metallic Dragon";
   const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
 
-  if (!foundry.utils.isNewerVersion(globalThis?.elwinHelpers?.version ?? '1.1', '3.5')) {
-    const errorMsg = `${DEFAULT_ITEM_NAME} | ${game.i18n.localize('midi-item-showcase-community.ElwinHelpersRequired')}`;
+  if (!foundry.utils.isNewerVersion(globalThis?.elwinHelpers?.version ?? "1.1", "3.5")) {
+    const errorMsg = `${DEFAULT_ITEM_NAME} | ${game.i18n.localize("midi-item-showcase-community.ElwinHelpersRequired")}`;
     ui.notifications.error(errorMsg);
     return;
   }
-  const dependencies = ['dae', 'midi-qol'];
+  const dependencies = ["dae", "midi-qol"];
   if (!elwinHelpers.requirementsSatisfied(DEFAULT_ITEM_NAME, dependencies)) {
     return;
   }
@@ -52,13 +52,13 @@ export async function giftOfTheMetallicDragon({
     console.warn(
       DEFAULT_ITEM_NAME,
       { phase: args[0].tag ? `${args[0].tag}-${args[0].macroPass}` : args[0] },
-      arguments
+      arguments,
     );
   }
 
-  if (args[0].tag === 'OnUse' && args[0].macroPass === 'preTargeting') {
+  if (args[0].tag === "OnUse" && args[0].macroPass === "preTargeting") {
     return handleOnUsePreTargeting(workflow, scope.macroItem);
-  } else if (args[0].tag === 'TargetOnUse' && args[0].macroPass === 'tpr.isHit.post') {
+  } else if (args[0].tag === "TargetOnUse" && args[0].macroPass === "tpr.isHit.post") {
     if (!token) {
       // No target
       if (debug) {
@@ -81,7 +81,7 @@ export async function giftOfTheMetallicDragon({
    */
   function handleOnUsePreTargeting(currentWorkflow, sourceItem) {
     if (
-      currentWorkflow.workflowOptions?.thirdPartyReaction?.trigger !== 'tpr.isHit' ||
+      currentWorkflow.workflowOptions?.thirdPartyReaction?.trigger !== "tpr.isHit" ||
       !currentWorkflow.workflowOptions?.thirdPartyReaction?.activityUuids?.includes(currentWorkflow.activity?.uuid)
     ) {
       // Reaction should only be triggered by third party reaction effect
@@ -103,7 +103,7 @@ export async function giftOfTheMetallicDragon({
    */
   async function handleTargetOnUseIsHitPost(currentWorkflow, targetToken, sourceItem, thirdPartyReactionResult) {
     if (debug) {
-      console.warn(DEFAULT_ITEM_NAME + ' | reaction result', { thirdPartyReactionResult });
+      console.warn(DEFAULT_ITEM_NAME + " | reaction result", { thirdPartyReactionResult });
     }
     if (!sourceItem.system.activities?.some((a) => a.uuid === thirdPartyReactionResult?.uuid)) {
       return;

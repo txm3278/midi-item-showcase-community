@@ -88,16 +88,17 @@
 - do a release v14 v5.3.3. for fix enchant drop box + translation czech
 - do a release v14 6.0.x
 - remove support for ammo-tracker-fvtt
+- todo fix Flash of Genius display of modifed save result (DONE)
 
 
 # Migration dnd5e v6.0.x:
 AE changes with @ values needing a replacement value of origin:
-- Gift of the Metallic Dragon
-- Flash of Genius
-- Great Weapon Master
-- Crown of Stars (to validate) (@spellLevel)
-- Defensive Tactics (to validate) (@tokenUuid)
-- Psionic Power (to validate) (@utilityRollTotal)
+- Gift of the Metallic Dragon (DONE)
+- Flash of Genius (DONE)
+- Great Weapon Master (Ok)
+- Crown of Stars (@spellLevel) (DONE) 
+- Defensive Tactics (Ok) (@tokenUuid)
+- Psionic Power (Ok) (@utilityRollTotal)
 Eversmoking Bottle (2014/2024):
 - Open activity set to duration special (DONE)
 Remove deprecated senses and movements attributes:

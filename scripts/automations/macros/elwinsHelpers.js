@@ -2,7 +2,7 @@
 // Read First!!!!
 // World Scripter Macro.
 // Mix of helper functions for macros.
-// v3.6.0
+// v3.6.1
 // Dependencies:
 //  - MidiQOL
 //
@@ -150,7 +150,7 @@
 **/
 
 export function runElwinsHelpers() {
-  const VERSION = "3.6.0";
+  const VERSION = "3.6.1";
   const MACRO_NAME = "elwin-helpers";
   const WORLD_MODULE_ID = "world";
   const MISC_MODULE_ID = "midi-item-showcase-community";
@@ -2825,26 +2825,19 @@ export function runElwinsHelpers() {
 
     // Disables enchantment drop area, but keep selected profile
     Hooks.once("dnd5e.preCreateUsageMessage", (activity, messageConfig) => {
-      const activityWorkflow = messageConfig.workflow;
-      if (
-        !elwinHelpers.isMidiHookStillValid(
-          activity.item?.name,
-          "dnd5e.preCreateUsageMessage",
-          activity.name,
-          workflow,
-          activityWorkflow,
-          debug,
-        )
-      ) {
+      if (activity.uuid !== workflow.activity?.uuid) {
+        if (debug) {
+          console.warn(`${activity.item.name} | dnd5e.preCreateUsageMessage hook called for a different activity.`);
+        }
         return;
       }
       // Keep selected profile in workflow
-      if (activityWorkflow) {
-        foundry.utils.setProperty(
-          activityWorkflow.workflowOptions,
-          "elwinOptions.enchantmentProfile",
-          foundry.utils.getProperty(messageConfig, `data.flags.${game.system.id}.use.enchantmentProfile`),
-        );
+      const enchantmentProfile = foundry.utils.getProperty(
+        messageConfig,
+        `data.flags.${game.system.id}.use.enchantmentProfile`,
+      );
+      if (workflow) {
+        foundry.utils.setProperty(workflow.workflowOptions, "elwinOptions.enchantmentProfile", enchantmentProfile);
       }
       // Clear profile from message to prevent drop area.
       foundry.utils.setProperty(messageConfig, `data.flags.${game.system.id}.use.enchantmentProfile`, null);

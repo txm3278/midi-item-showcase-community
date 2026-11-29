@@ -14,7 +14,7 @@
       "rules": "2014"
     },
     "description": {
-      "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\nBased on Bakana and Xenophes version.\n <h3>Requires:</h3>\n<ul>\n   <li>Elwin Helpers (Enable in Settings)</li>\n   <li>Times-up</li>\n   <li>Active Token Effects</li>\n</ul>\n<h3>Optionals:</h3>\n<ul>\n   <li>Sequencer (to support star motes animations)</li>\n   <li>JB2A (free or patreon) (to support star motes animations)</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This spell needs to be used to activate. It creates animations of star motes around the caster (if Sequencer is available) \nand allows to make a special attack with a star mote which removes one mote each time. When no star mote remains the spell is ended.</p></details>",
+      "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\nBased on Bakana and Xenophes version.\n <h3>Requires:</h3>\n<ul>\n   <li>Elwin Helpers (Enable in Settings)</li>\n   <li>Times-up (less than v14)</li>\n   <li>Active Token Effects (less than v14)</li>\n</ul>\n<h3>Optionals:</h3>\n<ul>\n   <li>Sequencer (to support star motes animations)</li>\n   <li>JB2A (free or patreon) (to support star motes animations)</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This spell needs to be used to activate. It creates animations of star motes around the caster (if Sequencer is available) \nand allows to make a special attack with a star mote which removes one mote each time. When no star mote remains the spell is ended.</p></details>",
       "chat": ""
     },
     "level": 7,
@@ -32,7 +32,7 @@
     },
     "target": {
       "affects": {
-        "type": "",
+        "type": "self",
         "count": "0",
         "choice": false,
         "special": ""
@@ -40,7 +40,8 @@
       "template": {
         "units": "ft",
         "contiguous": false,
-        "type": ""
+        "type": "",
+        "stationary": false
       }
     },
     "range": {
@@ -55,7 +56,8 @@
     },
     "duration": {
       "value": "1",
-      "units": "hour"
+      "units": "hour",
+      "expiry": null
     },
     "ability": "",
     "uses": {
@@ -81,16 +83,20 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
-            "_id": "Zt1cSbtbDN2tiFbr"
+            "_id": "Zt1cSbtbDN2tiFbr",
+            "uuid": null,
+            "level": {}
           }
         ],
         "range": {
@@ -101,7 +107,8 @@
           "prompt": true,
           "template": {
             "contiguous": false,
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "affects": {
             "choice": false
@@ -151,25 +158,68 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "triggeredActivityConsume": true,
+          "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
           "forceDamageDialog": "default",
           "otherActivityAsParentType": true,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "skipConcentrationCheck": false,
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
           "saveRemoves": true,
           "preRemoveConditionText": "",
-          "postRemoveConditionText": ""
+          "postRemoveConditionText": "",
+          "rollAs": "target"
         },
         "otherActivityId": "none",
         "name": "Cast",
+        "img": null,
+        "behaviors": [],
+        "flags": {},
+        "visibility": {
+          "level": {},
+          "requireAttunement": false,
+          "requireIdentification": false,
+          "requireMagic": false
+        },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true
       },
       "eiTmaDgjRtpT3aUT": {
@@ -190,12 +240,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": "Attack with a Star Mote"
+          "chatFlavor": "Attack with a Star Mote",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": true
+          "override": true,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -208,7 +260,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -256,7 +309,8 @@
               "scaling": {
                 "mode": "",
                 "number": 1
-              }
+              },
+              "modifiers": []
             }
           ]
         },
@@ -292,33 +346,77 @@
           "toggleEffect": false,
           "ignoreFullCover": false,
           "forceConsumeDialog": "never",
+          "triggeredActivityConsume": true,
+          "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceRollDialog": "default",
           "forceDamageDialog": "default",
           "otherActivityAsParentType": true,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "skipConcentrationCheck": false,
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
           "saveRemoves": true,
           "preRemoveConditionText": "",
-          "postRemoveConditionText": ""
+          "postRemoveConditionText": "",
+          "rollAs": "target"
         },
         "otherActivityId": "none",
         "attackMode": "",
         "ammunition": "",
         "otherActivityUuid": "",
         "name": "Star Mote Attack",
+        "img": "",
+        "behaviors": [],
+        "flags": {},
+        "visibility": {
+          "level": {},
+          "requireAttunement": false,
+          "requireIdentification": false,
+          "requireMagic": false
+        },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true,
         "attackRollPerTarget": "default",
+        "ammunitionPerTarget": "default",
         "fumbleThreshold": 1
       }
     },
-    "identifier": "",
+    "identifier": "crown-of-stars",
     "method": "spell",
     "prepared": 0
   },
@@ -329,54 +427,11 @@
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "disabled": false,
       "_id": "Zt1cSbtbDN2tiFbr",
-      "changes": [
-        {
-          "key": "macro.execute",
-          "mode": 0,
-          "value": "function.MISC.macros.spells.crownOfStars",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-item-showcase-community.crownOfStarsMotes",
-          "mode": 5,
-          "value": "[[2*@spellLevel - 7]]",
-          "priority": 20
-        },
-        {
-          "key": "token.light.dim",
-          "mode": 4,
-          "value": "60",
-          "priority": 20
-        },
-        {
-          "key": "token.light.alpha",
-          "mode": 0,
-          "value": "0.16",
-          "priority": 20
-        },
-        {
-          "key": "token.light.color",
-          "mode": 0,
-          "value": "#ffd79e",
-          "priority": 20
-        },
-        {
-          "key": "token.light.luminosity",
-          "mode": 0,
-          "value": "0.5",
-          "priority": 20
-        },
-        {
-          "key": "token.light.bright",
-          "mode": 4,
-          "value": "30",
-          "priority": 20
-        }
-      ],
       "description": "",
       "transfer": false,
       "statuses": [],
@@ -387,6 +442,7 @@
           "selfTargetAlways": true,
           "dontApply": false,
           "stackable": "noneName",
+          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "none",
           "specialDuration": [],
@@ -415,16 +471,95 @@
           "overlay": false
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         }
       },
       "tint": "#ffffff",
       "img": "icons/magic/symbols/runes-star-pentagon-orange.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "macro.execute",
+            "value": "function.MISC.macros.spells.crownOfStars",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "J9h1IB15W8GlcQN0",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-item-showcase-community.crownOfStarsMotes",
+            "value": "[[2*@spellLevel - 7]]",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "AUawN1zoQPYWx61K",
+            "conditions": "{}",
+            "replacement": "origin"
+          },
+          {
+            "key": "token.light.dim",
+            "value": 60,
+            "priority": 20,
+            "type": "upgrade",
+            "phase": "initial",
+            "_id": "Q1eEcoBFQbOyA5Rg",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.alpha",
+            "value": 0.16000000000000003,
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "9NeNGMzzZzRYzzQn",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.color",
+            "value": "#ffd79e",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "3gN8sYWS7vJpAJRe",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.luminosity",
+            "value": 0.5,
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "UlmTTFqzDdRynJ1H",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.bright",
+            "value": 30,
+            "priority": 20,
+            "type": "upgrade",
+            "phase": "initial",
+            "_id": "olMj0iJOET1nY5wn",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "magical": true,
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}"
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!1A7im3YcJMO0OtRU.Zt1cSbtbDN2tiFbr"
     }
   ],

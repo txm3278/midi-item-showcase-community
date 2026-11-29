@@ -5,7 +5,7 @@
   "version": "#{VERSION}#",
   "compatibility": {
     "minimum": "14",
-    "verified": "14.364",
+    "verified": "14.369",
     "maximum": "14.999"
   },
   "authors": [
@@ -27,9 +27,9 @@
         "type": "system",
         "manifest": "https://raw.githubusercontent.com/foundryvtt/dnd5e/master/system.json",
         "compatibility": {
-          "minimum": "5.3.3",
-          "verified": "5.3.3",
-          "maximum": "5.9.99"
+          "minimum": "6.0.6",
+          "verified": "6.0.6",
+          "maximum": "6.0.99"
         }
       }
     ],
@@ -39,9 +39,9 @@
         "type": "module",
         "manifest": "https://gitlab.com/tposney/midi-qol/raw/v12dnd4/package/module.json",
         "compatibility": {
-          "minimum": "14.0.20",
-          "verified": "14.0.20",
-          "maximum": "14.5.99"
+          "minimum": "14.6.15",
+          "verified": "14.6.15",
+          "maximum": "14.6.99"
         }
       }
     ]

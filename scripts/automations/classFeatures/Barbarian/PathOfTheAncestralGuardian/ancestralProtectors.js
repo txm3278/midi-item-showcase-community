@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Read First!!!!
 // Marks a target for Ancestral Protectors, and handles the behavior on the marked target.
-// v3.3.1
+// v3.3.2
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -215,7 +215,7 @@ async function handlePostDamageByMarkedTarget(workflow, token, sourceItem, debug
   const notSourceTargets = workflow.hitTargets.filter(
     (target) => (target?.uuid ?? target?.document.uuid) !== sourceTokenUuid,
   );
-  if (notSourceTargets.length === 0) {
+  if (notSourceTargets.size === 0) {
     // Target is the source of the mark, no penalties
     if (debug) {
       console.warn(`${DEFAULT_ITEM_NAME} | Target is the source of the mark.`);

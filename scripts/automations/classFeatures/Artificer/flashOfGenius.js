@@ -3,7 +3,7 @@
 // Read First!!!!
 // Adds a third party reaction active effect, that effect will trigger a reaction by the Artificer
 // when a creature within range rolls a saving throw or ability check to allow them to add a bonus on the roll.
-// v2.4.0
+// v2.4.1
 // Dependencies:
 //  - DAE
 //  - Times Up (if Foundry version < v14)
@@ -63,7 +63,12 @@ export async function flashOfGenius({ speaker, actor, token, character, item, ar
   if (args[0].tag === "OnUse" && args[0].macroPass === "preActiveEffects") {
     return handleOnUsePreActiveEffects(workflow);
   } else if (args[0].tag === "TargetOnUse" && args[0].macroPass === "tpr.isPostCheckSave.post") {
-    await handleTargetOnUseIsPostCheckSavePost(workflow, scope.macroItem, token, scope.options?.thirdPartyReactionResult);
+    await handleTargetOnUseIsPostCheckSavePost(
+      workflow,
+      scope.macroItem,
+      token,
+      scope.options?.thirdPartyReactionResult,
+    );
   }
 }
 
@@ -102,8 +107,11 @@ async function handleTargetOnUseIsPostCheckSavePost(workflow, sourceItem, target
     return;
   }
 
-  const saveDisplayDatum = workflow.saveDisplayData.find((sdd) => sdd.target === target);
-  let saveRoll = workflow.tokenSaves[target.document?.uuid ?? "none"];
+  const targetTokenUuid = target?.uuid ?? target?.document.uuid;
+  const saveDisplayDatum = workflow.saveDisplayData.find(
+    (sdd) => (sdd.target.uuid ?? sdd.target.document.uuid) === targetTokenUuid,
+  );
+  let saveRoll = workflow.tokenSaves[targetTokenUuid ?? "none"];
   if (!saveDisplayDatum || !saveRoll || workflow.saveDC === undefined) {
     console.warn(
       `${DEFAULT_ITEM_NAME} | No saveDisplayData found for the target, missing saveRoll or missing saveDC.`,
@@ -119,9 +127,43 @@ async function handleTargetOnUseIsPostCheckSavePost(workflow, sourceItem, target
   const bonusRoll = await new Roll(`${abilityMod}`).evaluate();
   saveRoll = MidiQOL.addRollTo(saveRoll, bonusRoll);
 
-  workflow.tokenSaves[target.document.uuid] = saveRoll;
+  if (workflow.targetSaveDetails[targetTokenUuid]) {
+    workflow.targetSaveDetails[targetTokenUuid].saveRoll = saveRoll;
+  }
   saveDisplayDatum.rollTotal = String(saveRoll.total);
+  let saveTooltip;
+  if (workflow.saveDC !== undefined) {
+    if (!isFinite(saveRoll.total)) {
+      saveTooltip = `∞ vs DC ${workflow.saveDC}`;
+    } else {
+      const resultString = saveRoll.result;
+      if (resultString && resultString !== String(saveRoll.total)) {
+        saveTooltip = `${saveRoll.total} = ${resultString} vs DC ${workflow.saveDC}`;
+      } else {
+        saveTooltip = `${saveRoll.total} vs DC ${workflow.saveDC}`;
+      }
+    }
+  }
+  saveDisplayDatum.saveTooltip = saveTooltip;
   saveDisplayDatum.rollHTML = await MidiQOL.midiRenderRoll(saveRoll);
+
+  // Update card associated roll
+  if (foundry.utils.isNewerVersion(game.system.version, "6.0")) {
+    const workflowCard = MidiQOL.getCachedChatMessage(workflow.itemCardUuid);
+    let record = recordFor(cardMidi(workflowCard).records, targetTokenUuid);
+    const chatSaveMessage = cardSaveMessage(workflowCard, targetTokenUuid);
+    if (chatSaveMessage?.rolls[0] && record?.saveTotal) {
+      const [sceneId, , tokenId] = targetTokenUuid.split(".").slice(-3);
+      record.saveTotal = saveRoll.total;
+      const rolls = foundry.utils.deepClone(chatSaveMessage.rolls);
+      rolls[0] = saveRoll;
+      // TODO update both doc in batch?
+      await workflow.flushCardWrites();
+      await chatSaveMessage.update({ rolls: rolls });
+      await workflowCard.update({ [`system.midi.records.${sceneId}.${tokenId}`]: record });
+    }
+    console.warn(`${DEFAULT_ITEM_NAME} | recorded results`, { chatSaveMessage, record, workflowCard });
+  }
 
   if (workflow.failedSaves?.has(target) && !workflow.fumbleSaves?.has(target)) {
     // validate if the added bonus makes the save successful
@@ -139,4 +181,57 @@ async function handleTargetOnUseIsPostCheckSavePost(workflow, sourceItem, target
         : "";
     saveDisplayDatum.saveClass = saveDisplayDatum.saveClass !== "" ? "success" : "";
   }
+}
+
+// copied from midi-qol UsageCardMessage.ts
+function cardSaveMessage(card, tokenUuid) {
+  if (!card) return undefined;
+  const kept = (card.rolls ?? []).find(
+    (roll) =>
+      rollTypeOf(roll) === "save" && foundry.utils.getProperty(roll, "options.midi-qol.targetUuid") === tokenUuid,
+  );
+  if (kept) {
+    return kept;
+  }
+  // Scene.<sceneId>.Token.<tokenId>: a duplicated scene keeps its token ids
+  const [sceneId, , tokenId] = tokenUuid.split(".").slice(-3);
+  const record = recordFor(cardMidi(card).records, tokenUuid);
+  const associated = (type) => card.getAssociatedRolls?.(type) ?? [];
+  const linked = [...associated("save"), ...associated("check")]
+    .filter(
+      (message) =>
+        saveMessageTarget(message) === tokenUuid ||
+        (!saveMessageTarget(message) &&
+          message.speaker?.token === tokenId &&
+          (!message.speaker.scene || message.speaker.scene === sceneId)),
+    )
+    .sort((a, b) => (a.timestamp ?? 0) - (b.timestamp ?? 0));
+  const message =
+    typeof record?.saveTotal === "number"
+      ? linked.filter((m) => m.rolls?.[0]?.total === record.saveTotal).at(-1)
+      : linked.at(-1);
+  return message;
+}
+
+/** The token a save message was rolled for from the card's button (SaveActivity), whoever its speaker is */
+function saveMessageTarget(message) {
+  return message.getFlag("midi-qol", "targetUuid") || undefined;
+}
+
+//
+// copied from midi-qol cardState.ts
+//
+/** Every record on a card */
+function recordList(records) {
+  return Object.values(records ?? {}).flatMap((scene) => Object.values(scene ?? {}));
+}
+
+/** The record of the token with this uuid */
+function recordFor(records, tokenUuid) {
+  return recordList(records).find((record) => record.uuid === tokenUuid);
+}
+
+/** A card's `system.midi`, empty for a message without it */
+export function cardMidi(message) {
+  return message?.system?.midi ?? {};
 }

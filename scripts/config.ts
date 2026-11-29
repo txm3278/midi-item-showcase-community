@@ -93,7 +93,7 @@ export const automationConfig: AutomationConfig = {
         name: "Ancestral Protectors",
         identifier: "ancestral-protectors",
         type: "Class Feature",
-        version: "4.0.2",
+        version: "4.0.3",
         authors: ["Elwin"],
       },
       "Arms of the Astral Self": {
@@ -214,7 +214,7 @@ export const automationConfig: AutomationConfig = {
         name: "Crown of Stars",
         identifier: "crown-of-stars",
         type: "Spell",
-        version: "3.0.2",
+        version: "3.0.3",
         authors: ["Elwin", "Bakana", "Xenophes"],
       },
       "Dagger of Venom": {
@@ -347,7 +347,7 @@ export const automationConfig: AutomationConfig = {
         name: "Flash of Genius",
         identifier: "flash-of-genius",
         type: "Class Feature",
-        version: "3.0.1",
+        version: "3.0.2",
         authors: ["Elwin"],
       },
       Forage: {
@@ -361,7 +361,7 @@ export const automationConfig: AutomationConfig = {
         name: "Gift of the Metallic Dragon",
         identifier: "gift-of-the-metallic-dragon",
         type: "Feat",
-        version: "5.0.3",
+        version: "5.0.4",
         authors: ["Elwin"],
       },
       "Gloves of Missile Snaring": {
