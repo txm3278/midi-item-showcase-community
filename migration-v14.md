@@ -89,6 +89,8 @@
 - do a release v14 6.0.x
 - remove support for ammo-tracker-fvtt
 - todo fix Flash of Genius display of modifed save result (DONE)
+- fix dampen elements resistance condition for dnd6
+- fix Bloodwell Vial sourceClass 
 
 
 # Migration dnd5e v6.0.x:
