@@ -20,17 +20,21 @@
           }
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
             "_id": "8FIERzKn9CoEopA5",
-            "onSave": true
+            "onSave": true,
+            "uuid": null,
+            "level": {}
           }
         ],
         "range": {
@@ -40,7 +44,8 @@
         "target": {
           "template": {
             "contiguous": false,
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "affects": {
             "choice": false
@@ -69,7 +74,8 @@
               "scaling": {
                 "mode": "",
                 "number": 1
-              }
+              },
+              "modifiers": []
             }
           ],
           "onSave": "half",
@@ -84,7 +90,8 @@
           "dc": {
             "formula": "",
             "calculation": "spellcasting"
-          }
+          },
+          "visible": true
         },
         "useConditionText": "",
         "useConditionReason": "",
@@ -126,18 +133,61 @@
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "triggeredActivityConsume": true,
+          "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "skipConcentrationCheck": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
           "saveRemoves": true,
           "preRemoveConditionText": "",
-          "postRemoveConditionText": ""
+          "postRemoveConditionText": "",
+          "rollAs": "target"
         },
         "otherActivityId": "",
         "otherActivityAsParentType": true,
         "friendlySave": "default",
-        "name": "Cast"
+        "name": "Cast",
+        "img": "",
+        "behaviors": [],
+        "flags": {},
+        "visibility": {
+          "level": {},
+          "requireAttunement": false,
+          "requireIdentification": false,
+          "requireMagic": false
+        },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "8E1sXGudrYHxZIH0": {
         "type": "heal",
@@ -156,12 +206,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -171,7 +223,8 @@
         "target": {
           "template": {
             "contiguous": false,
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "affects": {
             "choice": false
@@ -198,7 +251,8 @@
           },
           "number": 5,
           "denomination": 12,
-          "bonus": ""
+          "bonus": "",
+          "modifiers": []
         },
         "useConditionText": "",
         "useConditionReason": "",
@@ -240,15 +294,59 @@
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "triggeredActivityConsume": true,
+          "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "skipConcentrationCheck": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
           "saveRemoves": true,
           "preRemoveConditionText": "",
-          "postRemoveConditionText": ""
+          "postRemoveConditionText": "",
+          "rollAs": "target"
         },
-        "name": "Heal Undead"
+        "name": "Heal Undead",
+        "img": "",
+        "behaviors": [],
+        "flags": {},
+        "visibility": {
+          "level": {},
+          "requireAttunement": false,
+          "requireIdentification": false,
+          "requireMagic": false
+        },
+        "otherActivityId": null,
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "b9H7C4MmFyYy11kI": {
         "type": "transform",
@@ -267,12 +365,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -283,7 +383,8 @@
         "target": {
           "template": {
             "contiguous": false,
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "affects": {
             "choice": false
@@ -314,7 +415,8 @@
         "transform": {
           "customize": false,
           "mode": "",
-          "preset": "polymorph"
+          "preset": "polymorph",
+          "formless": false
         },
         "useConditionText": "",
         "useConditionReason": "",
@@ -356,15 +458,59 @@
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "triggeredActivityConsume": true,
+          "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "skipConcentrationCheck": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
           "saveRemoves": true,
           "preRemoveConditionText": "",
-          "postRemoveConditionText": ""
+          "postRemoveConditionText": "",
+          "rollAs": "target"
         },
-        "name": "Rise as Zombie"
+        "name": "Rise as Zombie",
+        "img": "",
+        "behaviors": [],
+        "flags": {},
+        "visibility": {
+          "level": {},
+          "requireAttunement": false,
+          "requireIdentification": false,
+          "requireMagic": false
+        },
+        "otherActivityId": null,
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       }
     },
     "uses": {
@@ -373,7 +519,7 @@
       "max": ""
     },
     "description": {
-      "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\n<h3>Requires:</h3>\n<ul>\n   <li>Times-up</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This spell needs to be used to activate. When cast, it damages the target unless it's an undead\nin which case it gives it temporary hit points. If the target dies from the damage,\nit rises as a zombie at the start of the caster's next turn.</p></details>",
+      "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\n<h3>Requires:</h3>\n<ul>\n   <li>Times-up (less than v14)</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This spell needs to be used to activate. When cast, it damages the target unless it's an undead\nin which case it gives it temporary hit points. If the target dies from the damage,\nit rises as a zombie at the start of the caster's next turn.</p></details>",
       "chat": ""
     },
     "identifier": "negative-energy-flood",
@@ -392,7 +538,8 @@
     },
     "duration": {
       "value": "0",
-      "units": "inst"
+      "units": "inst",
+      "expiry": null
     },
     "level": 5,
     "materials": {
@@ -425,7 +572,8 @@
         "size": "",
         "width": "",
         "height": "",
-        "units": "ft"
+        "units": "ft",
+        "stationary": false
       }
     },
     "method": "spell",
@@ -438,15 +586,32 @@
       "origin": null,
       "_id": "8FIERzKn9CoEopA5",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "macro.execute",
-          "mode": 0,
-          "value": "function.MISC.macros.spells.negativeEnergyFlood",
-          "priority": 20
-        }
-      ],
+      "system": {
+        "changes": [
+          {
+            "key": "macro.execute.GM",
+            "value": "function.MISC.macros.spells.negativeEnergyFlood",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "DMToEWj3uBqknqET",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "magical": true,
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}"
+      },
       "disabled": false,
       "duration": {
         "value": null,
@@ -460,13 +625,12 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "disableCondition": "",
           "stackable": "noneName",
+          "showIcon": false,
           "disableIncapacitated": false,
           "durationExpression": "",
           "macroRepeat": "none",
@@ -480,6 +644,9 @@
           "overlay": false
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!pCDV5X8NreuLkScf.8FIERzKn9CoEopA5"
     }
   ],

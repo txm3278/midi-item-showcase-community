@@ -150,7 +150,7 @@ export const automationConfig: AutomationConfig = {
         name: "Bloodwell Vial, +1",
         identifier: "bloodwell-vial-1",
         type: "Item",
-        version: "2.0.1",
+        version: "2.0.2",
         authors: ["Moto Moto"],
       },
       "Body of the Astral Self": {
@@ -228,7 +228,7 @@ export const automationConfig: AutomationConfig = {
         name: "Dampen Elements",
         identifier: "dampen-elements",
         type: "Class Feature",
-        version: "3.0.1",
+        version: "3.0.2",
         authors: ["Elwin"],
       },
       "Deflect Missiles": {
@@ -347,7 +347,7 @@ export const automationConfig: AutomationConfig = {
         name: "Flash of Genius",
         identifier: "flash-of-genius",
         type: "Class Feature",
-        version: "3.0.2",
+        version: "3.0.3",
         authors: ["Elwin"],
       },
       Forage: {
@@ -361,7 +361,7 @@ export const automationConfig: AutomationConfig = {
         name: "Gift of the Metallic Dragon",
         identifier: "gift-of-the-metallic-dragon",
         type: "Feat",
-        version: "5.0.4",
+        version: "5.0.5",
         authors: ["Elwin"],
       },
       "Gloves of Missile Snaring": {
@@ -488,7 +488,7 @@ export const automationConfig: AutomationConfig = {
         name: "Negative Energy Flood",
         identifier: "negative-energy-flood",
         type: "Spell",
-        version: "2.0.3",
+        version: "2.0.4",
         authors: ["Elwin"],
       },
       Oathbow: {
@@ -1041,7 +1041,7 @@ export const automationConfig: AutomationConfig = {
         name: "Rod of the Pact Keeper, +1",
         identifier: "rod-of-the-pact-keeper-1",
         type: "Item",
-        version: "2.0.1",
+        version: "2.0.2",
         authors: ["Moto Moto"],
       },
       "Scimitar of Wounding": {
@@ -1192,7 +1192,7 @@ export const automationConfig: AutomationConfig = {
           identifier: "negative-energy-tether",
           monsterIdentifier: "lich",
           type: "feat",
-          version: "3.0.2",
+          version: "3.0.3",
           authors: ["Elwin"],
         },
       },

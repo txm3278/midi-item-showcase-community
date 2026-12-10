@@ -303,7 +303,8 @@
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "turnEnd"
+        "expiry": "turnEnd",
+        "expired": false
       },
       "transfer": false,
       "disabled": false,
@@ -325,7 +326,11 @@
           "macroRepeat": "none",
           "specialDuration": [
             "isAttacked"
-          ]
+          ],
+          "enableCondition": "",
+          "disableCondition": "",
+          "applicationMode": "default",
+          "expiryMode": "default"
         },
         "ActiveAuras": {
           "isAura": false,
@@ -342,6 +347,9 @@
           "hostile": false,
           "onlyOnce": false,
           "wallsBlock": "system"
+        },
+        "core": {
+          "overlay": false
         }
       },
       "tint": "#ffffff",
@@ -360,13 +368,6 @@
             "replacement": "origin"
           }
         ],
-        "origin": {
-          "item": "Item.Vui6WdIKyasm5bcI",
-          "actor": null,
-          "behavior": null,
-          "effect": null,
-          "message": null
-        },
         "conditions": "{}",
         "magical": false,
         "rider": {

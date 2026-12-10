@@ -33,7 +33,7 @@
         {
           "key": "flags.midi-qol.optional.bloodwellVial.force",
           "mode": 5,
-          "value": "item.itemType === \"spell\" && item.sourceClass === \"sorcerer\"",
+          "value": "item.itemType === \"spell\" && item.classIdentifier === \"sorcerer\"",
           "priority": 20
         },
         {

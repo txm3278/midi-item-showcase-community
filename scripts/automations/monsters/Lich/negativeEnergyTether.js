@@ -4,7 +4,7 @@
 // When used, adds an effect on the target and on the owner. When the owner is damaged, a save is
 // triggered on the tethered creature, if failed it takes half the owner's damage and the owners
 // applied damage is reduced by half.
-// v2.3.1
+// v2.3.4
 // Dependencies:
 //  - DAE [off]
 //  - Times up (if Foundry version < v14)
@@ -84,7 +84,7 @@ export async function negativeEnergyTether({ speaker, actor, token, character, i
    * between the owner and the target if the required modules are active.
    *
    * @param {MidiQOL.Workflow} currentWorkflow - The current midi-qol workflow.
-   * @param {Item5e} sourceItem - The Negative Energy Tether item.
+   * @param {Item} sourceItem - The Negative Energy Tether item.
    */
   async function handleCreateTetherOnUsePostActiveEffects(currentWorkflow, sourceItem) {
     if (!currentWorkflow.effectTargets?.size) {
@@ -114,7 +114,7 @@ export async function negativeEnergyTether({ speaker, actor, token, character, i
     changes.push({
       key: `flags.${MODULE_ID}.negativeEnergyTetherTarget`,
       mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-      value: tokenTarget.document.uuid,
+      value: tokenTarget.uuid ?? tokenTarget.document?.uuid,
     });
 
     // Update changes and make self effect dependent on applied effect
@@ -143,7 +143,7 @@ export async function negativeEnergyTether({ speaker, actor, token, character, i
    * If the target failed its save, creates a chat message to explain why the owner of the feat did not take all the damage.
    *
    * @param {MidiQOL.Workflow} currentWorkflow - The current midi-qol workflow.
-   * @param {Item5e} sourceItem - The Negative Energy Tether item.
+   * @param {Item} sourceItem - The Negative Energy Tether item.
    */
   async function handleShareDamageOnUsePostActiveEffects(currentWorkflow, sourceItem) {
     if (!currentWorkflow.aborted && !currentWorkflow.failedSaves?.size) {
@@ -167,7 +167,7 @@ export async function negativeEnergyTether({ speaker, actor, token, character, i
     const infoMsg = `${targetDivs}${newTargetDivs}`;
     MidiQOL.addUndoChatMessage(
       await ChatMessage.create({
-        style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+        type: CONST.CHAT_MESSAGE_STYLES.OTHER,
         content: infoMsg,
         speaker: ChatMessage.getSpeaker({ actor: currentWorkflow.actor, token: currentWorkflow.token?.document }),
         whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),
@@ -182,8 +182,8 @@ export async function negativeEnergyTether({ speaker, actor, token, character, i
    * shared with the tethered creature.
    *
    * @param {MidiQOL.Workflow} currentWorkflow - The current midi-qol workflow.
-   * @param {Item5e} sourceItem - The Negative Energy Tether item.
-   * @param {Actor5e} targetActor - The owner of the Negative Energy Tether item that was damaged.
+   * @param {Item} sourceItem - The Negative Energy Tether item.
+   * @param {Actor} targetActor - The owner of the Negative Energy Tether item that was damaged.
    */
   async function handleTargetOnUsePreTargetDamageApplication(currentWorkflow, sourceItem, targetActor) {
     let appliedDamage = currentWorkflow.damageItem.totalDamage ?? 0;

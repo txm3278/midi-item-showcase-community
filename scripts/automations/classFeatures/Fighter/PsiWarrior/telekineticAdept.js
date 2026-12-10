@@ -2,7 +2,7 @@
 // Fighter - Psi Warrior - Telekinetic Adept
 // Allows to take Psi-Powered Leap as a free action or one that consumes a Psionic Energy die,
 // it also handles applying Telekinetic Thrust (knock or push) when Pisonic Strike is used.
-// v1.1.1
+// v1.1.2
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -83,7 +83,12 @@ async function handleOnUsePostActiveEffects(workflow, debug) {
   if (!workflow.effectTargets.size) {
     return;
   }
-  const targetToken = workflow.effectTargets.first();
+  const target = workflow.effectTargets.first();
+  const targetToken = target instanceof TokenDocument ? target.object : target;
+  if (!targetToken) {
+    console.warn(`${DEFAULT_ITEM_NAME} | No target placeable token found.`);
+    return;
+  }
   const maxRange = dnd5e.utils.convertLength(10, "ft", canvas.grid.units, {strict: false});
 
   const location = await Sequencer.Crosshair.show(
@@ -146,9 +151,12 @@ async function handleOnUsePostRollFinished(workflow, sourceItem, debug) {
     return;
   }
 
+  // TODO revise when MidiQOL 14.9+
+  const target = workflow.hitTargets.first();
+  const targetUuid = target.uuid ?? target.document?.uuid;
   const config = {
     midiOptions: {
-      targetUuids: [workflow.hitTargets.first().document.uuid],
+      targetUuids: [targetUuid],
     },
   };
   await MidiQOL.completeActivityUse(selectedActivity, config);

@@ -86,12 +86,14 @@
 # TODO
 - do a release v13 for fix enchant drop box + translation czech
 - do a release v14 v5.3.3. for fix enchant drop box + translation czech
-- do a release v14 6.0.x
 - remove support for ammo-tracker-fvtt
-- todo fix Flash of Genius display of modifed save result (DONE)
+- fix Flash of Genius display of modifed save result (DONE)
 - fix dampen elements resistance condition for dnd6
-- fix Bloodwell Vial sourceClass 
-
+- fix elwinHelpers.handleMidiDnd5eCalculateDamage
+- fix Negative Energy Flood
+- fix Divine Allegiance
+- fix Dampen Elements
+- fix Bloodwell Vial, +1
 
 # Migration dnd5e v6.0.x:
 AE changes with @ values needing a replacement value of origin:
@@ -101,8 +103,10 @@ AE changes with @ values needing a replacement value of origin:
 - Crown of Stars (@spellLevel) (DONE) 
 - Defensive Tactics (Ok) (@tokenUuid)
 - Psionic Power (Ok) (@utilityRollTotal)
+
 Eversmoking Bottle (2014/2024):
 - Open activity set to duration special (DONE)
+
 Remove deprecated senses and movements attributes:
 - system.attributes.movement.x has moved to "system.attributes.movement.speeds.x (DONE)
 - system.attributes.senses.x has moved to "system.attributes.senses.range.x (DONE)

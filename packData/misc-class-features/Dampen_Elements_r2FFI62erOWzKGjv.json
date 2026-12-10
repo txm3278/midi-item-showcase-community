@@ -48,14 +48,16 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "concentration": false,
           "value": "",
           "units": "inst",
           "special": "",
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -72,7 +74,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "affects": {
             "count": "1",
@@ -95,9 +98,10 @@
           "visible": false
         },
         "sort": 0,
-        "useConditionText": "reaction === \"tpr.isDamaged\" && workflow.damageItem?.damageDetail.some(d => [\"acid\", \"cold\", \"fire\", \"lightning\", \"thunder\"].includes(d.type) && d.value > 0 && d.active?.resistance !== true)",
+        "useConditionText": "reaction === \"tpr.isDamaged\" && workflow.damageItem?.damageDetail.some(d => [\"acid\", \"cold\", \"fire\", \"lightning\", \"thunder\"].includes(d.type) && d.value > 0 && d.active?.type?.resistance !== true && d.active?.all?.resistance !== true)",
         "effectConditionText": "",
         "name": "Reaction",
+        "img": "",
         "midiProperties": {
           "otherActivityCompatible": false,
           "identifier": "reaction",
@@ -109,6 +113,9 @@
           "triggeredActivityRollAs": "self",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -122,12 +129,14 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "visibility": {
           "level": {
@@ -139,6 +148,8 @@
           "requireIdentification": false,
           "requireMagic": false
         },
+        "otherActivityId": "",
+        "behaviors": [],
         "flags": {},
         "useConditionReason": "",
         "macroData": {
@@ -159,7 +170,31 @@
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
         },
-        "otherActivityId": "none",
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true
       }
     },
@@ -170,7 +205,7 @@
       "items": [],
       "repeatable": false
     },
-    "advancement": []
+    "advancement": {}
   },
   "effects": [
     {
@@ -179,18 +214,11 @@
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "disabled": false,
       "_id": "8xnFFaXhkcVJHvFp",
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.dampenElements,tpr.isDamaged|pre=true;post=true",
-          "priority": 20
-        }
-      ],
       "description": "",
       "transfer": true,
       "statuses": [],
@@ -199,6 +227,7 @@
           "disableCondition": "",
           "disableIncapacitated": false,
           "stackable": "noneName",
+          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "none",
           "specialDuration": []
@@ -223,16 +252,35 @@
           "wallsBlock": "system"
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         }
       },
       "tint": "#ffffff",
       "img": "icons/commodities/gems/pearl-brown-red.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.classFeatures.dampenElements,tpr.isDamaged|pre=true;post=true",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "C9vW34lFzJTNFPB0",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!r2FFI62erOWzKGjv.8xnFFaXhkcVJHvFp"
     }
   ],
@@ -281,11 +329,7 @@
       }
     },
     "dae": {},
-    "dnd5e": {
-      "riders": {
-        "activity": []
-      }
-    },
+    "dnd5e": {},
     "tidy5e-sheet": {
       "section": "",
       "actionSection": ""

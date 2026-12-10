@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Negative Energy Flood
 // Applies the effect of the spell on the target.
-// v1.1.0
+// v1.1.2
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE [off]
@@ -146,7 +146,7 @@ async function handleOnUsePreCompleted(workflow) {
  * targeting the actor on which the AE was applied.
  *
  * @param {object} lastArg - The last argument value.
- * @param {Item5e} sourceItem - The Negative Energy Flood item.
+ * @param {Item} sourceItem - The Negative Energy Flood item.
  */
 async function handleOffEffect(lastArg, sourceItem) {
   if (
@@ -154,7 +154,7 @@ async function handleOffEffect(lastArg, sourceItem) {
       "times-up:expired",
       "times-up:turnStartSource",
       "duration-expired:updateWorldTime",
-      "duration-expired:turnStart:source",
+      "duration-expired:sourceStart",
     ].includes(foundry.utils.getProperty(lastArg, "expiry-reason"))
   ) {
     // Not expired
@@ -178,12 +178,12 @@ async function handleOffEffect(lastArg, sourceItem) {
  * Returns true if the target is considered dead.
  *
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
- * @param {Token5e} target - The target token to analyze.
+ * @param {Token|TokenDocument} target - The target token or token document to analyze.
  *
  * @returns {boolean} true if the target is considered dead, false otherwise.
  */
 function isTargetDead(workflow, target) {
-  if (!target?.actor) {
+  if (!target || !target?.actor) {
     return false;
   }
   if (!["character", "npc"].includes(target.actor.type)) {
@@ -195,19 +195,25 @@ function isTargetDead(workflow, target) {
     return true;
   }
   // Get damage item for token only if the old HP was not 0 already and the new is 0
+  // TODO revise after MidiQOL 14.9+
   const damageItem = workflow.damageList?.find(
-    (dmgItem) => dmgItem.targetUuid === target.document.uuid && dmgItem.oldHP !== 0 && dmgItem.newHP === 0,
+    (dmgItem) =>
+      dmgItem.targetUuid === (target.uuid ?? target.document?.uuid) && dmgItem.oldHP !== 0 && dmgItem.newHP === 0,
   );
   if (!damageItem) {
     return false;
   }
-  // Note: use same logic has in dnd5e to detemrine is it's an important NPC
+  // Note: use same logic has in dnd5e to determine is it's an important NPC
   const importantNpc =
     target.actor.type === "npc" &&
     (!foundry.utils.isEmpty(target.actor.classes) || target.actor.system.traits.important);
   if (importantNpc || target.actor.type === "character") {
     // if PC or important NPC check is massive damage rule applies
-    const remainingDamage = damageItem.healingAdjustedTotalDamage - damageItem.hpDamage - damageItem.tempDamage;
+    const { healingAdjustedTotalDamage } = elwinHelpers.getEffectiveDamage(
+      workflow.workflowOptions?.damageItem?.damageDetail,
+    );
+
+    const remainingDamage = healingAdjustedTotalDamage - damageItem.hpDamage - damageItem.tempDamage;
     return remainingDamage >= target.actor.system.attributes.hp.max;
   } else {
     // Normal NPC

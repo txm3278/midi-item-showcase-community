@@ -4,7 +4,7 @@
 // Adds a third party reaction active effect, that effect will trigger a reaction by the Cleric
 // when a creature within is damaged by elemental damage type to allow him to add resistance to this type
 // of damage before the damage is applied.
-// v2.1.1
+// v2.1.3
 // Dependencies:
 //  - DAE
 //  - MidiQOL "on use" actor macro [postActiveEffects],[tpr.isDamaged]
@@ -34,7 +34,7 @@ const DEFAULT_ITEM_NAME = "Dampen Elements";
  * @returns {boolean} True if the requirements are met, false otherwise.
  */
 function checkDependencies() {
-  if (!foundry.utils.isNewerVersion(globalThis?.elwinHelpers?.version ?? "1.1", "3.5.10")) {
+  if (foundry.utils.isNewerVersion("3.5.11", globalThis?.elwinHelpers?.version ?? "1.1")) {
     const errorMsg = `${DEFAULT_ITEM_NAME} | ${game.i18n.localize("midi-item-showcase-community.ElwinHelpersRequired")}`;
     ui.notifications.error(errorMsg);
     return false;
@@ -90,9 +90,14 @@ async function handleTargetOnUseIsDamagedPre(workflow, sourceItem, debug) {
     console.error(`${DEFAULT_ITEM_NAME} | Missing sourceActor`, sourceItem);
     return { skip: true };
   }
+  // TODO cleanup dnd5e 6.0+
+  const hasResistance = (damage) => {
+    damage.active?.resistance === true ||
+      damage.active?.type?.resistance === true ||
+      damage.active?.all?.resistance === true;
+  };
   const damages = workflow.damageItem?.damageDetail.filter(
-    (d) =>
-      ["acid", "cold", "fire", "lightning", "thunder"].includes(d.type) && d.value > 0 && d.active?.resistance !== true,
+    (d) => ["acid", "cold", "fire", "lightning", "thunder"].includes(d.type) && d.value > 0 && !hasResistance(d),
   );
   if (!damages.length) {
     if (debug) {
@@ -127,7 +132,7 @@ async function handleTargetOnUseIsDamagedPost(workflow, sourceItem, thirdPartyRe
 
   const selectedType = dampenElementsFlag.selected ?? dampenElementsFlag.damages[0].type;
   const damageItem = workflow.damageItem;
-  const targetToken = fromUuidSync(damageItem.tokenUuid);
+  const targetToken = fromUuidSync(damageItem.targetUuid);
   if (!targetToken) {
     if (debug) {
       console.warn(`${DEFAULT_ITEM_NAME} | Target token found.`, { damageItem: workflow.damageItem });
@@ -190,6 +195,10 @@ async function handleOnUsePostActiveEffects(workflow, sourceItem, sourceActor, d
     await DAE.setFlag(sourceActor, "dampenElements", dampenElementsFlag);
   }
   // Create an active effect to add resistance to selected type
+  let i18nResistanceTrait = game.i18n.localize("DND5E.TraitDRPlural.one");
+  if (foundry.utils.isNewerVersion(game.system.version, "6.0")) {
+    i18nResistanceTrait = game.i18n.localize("DND5E.TRAIT.Damage.Resistance.one");
+  }
   const targetEffectData = {
     changes: [
       // resistance to damage
@@ -203,7 +212,7 @@ async function handleOnUsePostActiveEffects(workflow, sourceItem, sourceActor, d
     origin: sourceItem.uuid, //flag the effect as associated to the source item used
     transfer: false,
     img: sourceItem.img,
-    name: `${sourceItem.name} - ${game.i18n.localize("DND5E.TraitDRPlural.one")}`,
+    name: `${sourceItem.name} - ${i18nResistanceTrait}`,
     duration: game.release.generation >= 14 ? { expiry: "turnEnd" } : { turns: 1 },
     flags: { dae: { stackable: "nonName", specialDuration: ["isAttacked", "isSave", "isDamaged"] } },
   };

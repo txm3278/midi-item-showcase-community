@@ -2,7 +2,7 @@
 // Monk - Way of the Drunken Master - Tipsy Sway
 // Adds an active effect with third party reaction, that effect will trigger a reaction
 // on the monk when a melee attack misses him to allow him to redirect the attack on another target.
-// v1.1.1
+// v1.1.3
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -104,7 +104,7 @@ async function handleOnUsePostActiveEffects(actor, token, workflow, sourceItem) 
  * removes the owner from the workflow's targets and adds the redirect target.
  * Also adjusts the workflow data and chat message to reflect that the attack is a hit on the new target.
  *
- * @param {Token5e} token - The token of the owner of the Tipsy Sway item.
+ * @param {Token|TokenDocument} token - The token or token document of the owner of the Tipsy Sway item.
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
  * @param {Item5e} sourceItem - The Tipsy Sway item.
  * @param {object} thirdPartyReactionResult - The third party reaction result.
@@ -128,7 +128,8 @@ async function handleTargetOnUseIsMissedPost(token, workflow, sourceItem, thirdP
   workflow.hitTargets.add(targetToken);
   workflow.hitTargetsEC.add(targetToken);
 
-  const targetTokenImg = elwinHelpers.getTokenImage(targetToken);
+  const v14 = game.release.generation >= 14;
+  const targetTokenImg = v14 ? targetToken.actor?.img : elwinHelpers.getTokenImage(targetToken);
   // Update target descriptors
   workflow.targetDescriptors = [
     {
@@ -140,7 +141,9 @@ async function handleTargetOnUseIsMissedPost(token, workflow, sourceItem, thirdP
   ];
 
   // Keep previous data because displayTargets clear the current data
-  const previousHitData = workflow.hitDisplayData[token.document.uuid] ?? {};
+  // TODO revise when MidiQOL 14.9+
+  const tokenUuid = token.uuid ?? token.document?.uuid;
+  const previousHitData = workflow.hitDisplayData[tokenUuid] ?? {};
 
   // Display new target
   await workflow.displayHitTargets(workflow.whisperAttackCard);
@@ -148,6 +151,7 @@ async function handleTargetOnUseIsMissedPost(token, workflow, sourceItem, thirdP
   const configSettings = MidiQOL.configSettings();
 
   // Set hitDisplay that was cleared by displayTargets
+  // TODO fix target for MidiQOL 14.6.9+, must support token or token document
   if (workflow.hitDisplayData[targetToken.document.uuid]) {
     const hitDisplay = workflow.hitDisplayData[targetToken.document.uuid];
     hitDisplay.targetClass = !!targetToken.actor?.hasPlayerOwner ? "midi-qol-player-target" : "midi-qol-npc-target";

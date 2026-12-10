@@ -2,7 +2,7 @@
 // Read First!!!!
 // Allows to create potent poison doses, to apply poisons to weapon or ammunitions a bonus action,
 // to ignore poison resistance, and adds proficiency with poisoner's kit.
-// v2.3.4
+// v2.3.5
 // Author: Elwin#1410 based on WurstKorn
 // Dependencies:
 //  - DAE
@@ -322,7 +322,6 @@ function getPotentPoisonItemData(sourceItem) {
         _id: "flmuyOHEgBDkMwtI",
         type: "base",
         disabled: true,
-        // Temporary fix for DAE on v14, remove when fixed in DAE
         duration: game.release.generation >= 14 ? { expiry: "sourceEnd" } : { rounds: 1, turns: 1 },
         transfer: false,
         statuses: ["poisoned"],

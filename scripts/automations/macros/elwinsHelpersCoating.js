@@ -2,7 +2,7 @@
 // Read First!!!!
 // World Scripter Macro.
 // Coating item helper functions for macros.
-// v2.1.7
+// v2.1.9
 // Dependencies:
 //  - ElwinHelpers
 //  - MidiQOL
@@ -84,7 +84,7 @@
 // ###################################################################################################
 
 export function runElwinsHelpersCoating() {
-  const VERSION = "2.1.7";
+  const VERSION = "2.1.9";
   const MACRO_NAME = "elwin-helpers-coating";
   const MODULE_ID = "midi-item-showcase-community";
   const WORLD_MODULE_ID = "world";
@@ -93,8 +93,6 @@ export function runElwinsHelpersCoating() {
   const COATING_EFFECT_IDENT = "coating-effect";
   const active = true;
   const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? true;
-
-  const AMMO_TRACKER_MOD = "ammo-tracker-fvtt";
 
   // Default allowed weapon types
   const DEFAULT_ALLOWED_WEAPON_TYPES = ["simpleM", "martialM", "simpleR", "martialR"];
@@ -306,25 +304,6 @@ export function runElwinsHelpersCoating() {
     // Add message about coating
     const infoMsg = `<p><strong>${rolledItem.name}</strong> was applied to <strong>${coatingItemOrigName}</strong>.</p>`;
     await elwinHelpers.insertTextIntoMidiItemCard("beforeButtons", workflow, infoMsg);
-
-    // Make the proper adjustments for Ammo Tracker
-    if (
-      game.modules.get(AMMO_TRACKER_MOD)?.active &&
-      selectedItem.type === "consumable" &&
-      coatedItem.id !== selectedItem.id &&
-      actor.type === "character"
-    ) {
-      for (let combat of game.combats) {
-        const actorAmmoAttr = `projectileData.${actor.id}`;
-        const actorAmmo = combat.getFlag(AMMO_TRACKER_MOD, actorAmmoAttr);
-        if (actorAmmo?.[selectedItem.id]) {
-          const updatedActorAmmo = foundry.utils.deepClone(actorAmmo);
-          updatedActorAmmo[selectedItem.id] = updatedActorAmmo[selectedItem.id] - appliedCoating.uses;
-          updatedActorAmmo[coatedItem.id] = appliedCoating.uses;
-          await combat.setFlag(AMMO_TRACKER_MOD, actorAmmoAttr, updatedActorAmmo);
-        }
-      }
-    }
   }
 
   /**
@@ -603,7 +582,7 @@ export function runElwinsHelpersCoating() {
         }
         const config = {
           midiOptions: {
-            targetUuids: [target.document?.uuid],
+            targetUuids: [target.uuid ?? target.document?.uuid],
             workflowOptions: { targetConfirmation: "none" },
             appliedCoating,
             proceedChecks: { checkUse: false },
@@ -636,8 +615,8 @@ export function runElwinsHelpersCoating() {
    * was applied to the target.
    *
    * @param {MidiQOL.Workflow} workflow - The MidiQOL current workflow.
-   * @param {Item5e} coatedItem - The coated item.
-   * @param {Token5e} target - The target on which to apply conditional statuses.
+   * @param {Item} coatedItem - The coated item.
+   * @param {Token|TokenDocument} target - The target token or token document on which to apply conditional statuses.
    * @param {AppliedCoating} appliedCoating - The applied coating config.
    */
   async function handleCoatingEffectActivityConditionalStatuses(workflow, coatedItem, target, appliedCoating) {
@@ -647,6 +626,7 @@ export function runElwinsHelpersCoating() {
 
     // Should only be called by coating effect activity
     const activityData = await getCoatingEffectActivityAndEffectTargets(workflow);
+    // TODO revise after MidiQOL 14.9+
     if (!activityData?.effectTargets?.has(target)) {
       // No applicable effects were applied to this target skip conditionals
       return;
@@ -660,6 +640,8 @@ export function runElwinsHelpersCoating() {
       return;
     }
 
+    // TODO revise after MidiQOL 14.9+
+    const targetUuid = target.uuid ?? target.document?.uuid;
     const conditionData = MidiQOL.createConditionData({
       workflow,
       target,
@@ -667,7 +649,9 @@ export function runElwinsHelpersCoating() {
       extraData: {
         targetData: {
           saveDC: workflow.saveDC,
-          saveTotal: workflow.saveDisplayData?.find((sdd) => sdd.target === target)?.rollTotal,
+          saveTotal: workflow.saveDisplayData?.find(
+            (sdd) => (sdd.target?.uuid ?? sdd.target?.document?.uuid) === targetUuid,
+          )?.rollTotal,
         },
       },
     });
@@ -703,7 +687,7 @@ export function runElwinsHelpersCoating() {
    *
    * @param {object} parameters - The MidiQOL macro parameters
    * @param {MidiQOL.Workflow} parameters.workflow - The MidiQOL current workflow.
-   * @param {Item5e} parameters.rolledItem - The item used.
+   * @param {Item} parameters.rolledItem - The item used.
    */
   async function handleCoatedItemOnUsePostDamageRoll({ workflow, rolledItem }) {
     if (debug) {
@@ -784,7 +768,7 @@ export function runElwinsHelpersCoating() {
    * Updates the appliedCoating flag of a coating enchantment on a coated item.
    *
    * @param {AppliedCoating} appliedCoating - The info about the applied coating.
-   * @param {Item5e} coatedItem - The coated item for which to update its coating enchantment.
+   * @param {Item} coatedItem - The coated item for which to update its coating enchantment.
    */
   async function updateAppliedCoatingForEnchantment(appliedCoating, coatedItem) {
     // Get enchantment AE
@@ -846,7 +830,7 @@ export function runElwinsHelpersCoating() {
    * @param {string} actorUuid - The uuid of the actor on which to add the status effect.
    * @param {ConditionalAppliedCoatingStatuses[]} conditionalStatuses - List of conditional status to be added.
    * @param {ActiveEffect} coatedEffectAe - The parent coated effect AE.
-   * @returns {ActiveEffect5e[]} A list of status effects that were added to the specified actor.
+   * @returns Promise<ActiveEffect5e[]> A list of status effects that were added to the specified actor.
    */
   async function addStatusEffects(origin, actorUuid, conditionalStatuses, coatedEffectAe) {
     const effects = [];
@@ -868,10 +852,11 @@ export function runElwinsHelpersCoating() {
    *
    * @param {MidiQOL.Workflow} workflow - The MidiQOL current workflow.
    * @param {Item5e} coatedItem - The coated item.
-   * @param {Token5e} target - The target on which the active effect could have been applied.
+   * @param {Token|TokenDocument} target - The target token or token document on which the active effect could have been applied.
    */
   async function removeAppliedEffectFromOriginDependency(workflow, coatedItem, target) {
     const activityData = await getCoatingEffectActivityAndEffectTargets(workflow);
+    // TODO add support for MidiQOL 14.6+
     if (!activityData?.effectTargets?.has(target)) {
       // No applicable effects were applied to this target
       return;

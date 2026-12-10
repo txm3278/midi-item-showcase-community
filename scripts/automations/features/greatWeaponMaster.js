@@ -4,7 +4,7 @@
 // heavy weapon melee attack as well as the ability to make a bonus melee weapon attack when the actor scores
 // a critical hit or brings a target to 0 HP with a melee weapon.
 // Note: it supports checking for melee weapon attack with a thrown property.
-// v3.6.3
+// v3.6.4
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE [on][every]
@@ -348,7 +348,7 @@ async function handleOnUsePostActiveEffectsOtherItems(workflow, sourceItem, used
   await workflow.actor.setFlag(MODULE_ID, "greatWeaponMaster", { bonus: true, weaponChoiceId: usedItem.id });
 
   // Add chat message saying a bonus attack can be made
-  const message = await TextEditor.enrichHTML(
+  const message = await foundry.applications.ux.TextEditor.enrichHTML(
     `<p><strong>${sourceItem.name}</strong> - You can make a special bonus attack [[/item ${sourceItem.id} activity=${
       getBonusAttackActivity(sourceItem).id
     }]].</p>`,
@@ -359,7 +359,7 @@ async function handleOnUsePostActiveEffectsOtherItems(workflow, sourceItem, used
   );
   MidiQOL.addUndoChatMessage(
     await ChatMessage.create({
-      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
       content: message,
       speaker: ChatMessage.getSpeaker({ actor: workflow.actor, token: workflow.token?.document }),
       whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),
@@ -524,9 +524,11 @@ async function doBonusAttack(workflow, sourceItem, weaponItem) {
     return false;
   }
   try {
+    // TODO revise after MidiQOL 14.9+
+    const target = workflow.targets.first();
     const config = {
       midiOptions: {
-        targetUuids: workflow.targets.size ? [workflow.targets.first().document.uuid] : undefined,
+        targetUuids: target ? [target.uuid ?? target.document.uuid] : undefined,
         workflowOptions: {
           autoRollAttack: true,
           targetConfirmation: !workflow.targets.size ? "always" : undefined,

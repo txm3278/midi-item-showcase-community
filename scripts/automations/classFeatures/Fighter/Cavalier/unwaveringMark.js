@@ -2,7 +2,7 @@
 // Read First!!!!
 // Marks a target by an "Unwavering Mark", it handles the effect of attacks made by a marked targets
 // and the special attack that a marked target can trigger from the marker.
-// v3.8.3
+// v3.8.5
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE: [off][each]
@@ -221,7 +221,8 @@ function handlePreAttackRollConfigByMarkedTarget(workflow, actor, sourceItem, de
   }
 
   const closeDist = dnd5e.utils.convertLength(5, "ft", canvas.grid.units, {strict: false});
-  const dist = MidiQOL.computeDistance(workflow.token, markerToken, true);
+  const v14 = game.release.generation >= 14;
+  const dist = v14 ? MidiQOL.getDistance(workflow.token, markerToken, { wallsBlock: true }) : MidiQOL.computeDistance(workflow.token, markerToken, { wallsBlock: true });
   if (dist <= -1 || dist > closeDist) {
     if (debug) {
       console.warn(`${DEFAULT_ITEM_NAME} | Marker token out of range: ${dist}.`);
@@ -279,7 +280,7 @@ async function handlePostActiveEffectsByMarkedTarget(macroData, workflow, curren
     }
     return;
   }
-  if (!workflow.damageList.some((d) => d.totalDamage > 0 && d.tokenUuid !== markerTokenUuid)) {
+  if (!workflow.damageList.some((d) => d.totalDamage > 0 && d.targetUuid !== markerTokenUuid)) {
     if (debug) {
       console.warn(`${DEFAULT_ITEM_NAME} | No damage dealt to other than marker.`);
     }
@@ -312,7 +313,7 @@ async function handlePostActiveEffectsByMarkedTarget(macroData, workflow, curren
   MidiQOL.addUndoChatMessage(
     await ChatMessage.create({
       user: player?.id,
-      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
       content: message,
       speaker: ChatMessage.getSpeaker({ actor: markerTokenActor, token: markerTokenDoc }),
       whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),

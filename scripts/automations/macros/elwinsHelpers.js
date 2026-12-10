@@ -2,7 +2,7 @@
 // Read First!!!!
 // World Scripter Macro.
 // Mix of helper functions for macros.
-// v3.6.1
+// v3.6.2
 // Dependencies:
 //  - MidiQOL
 //
@@ -150,7 +150,7 @@
 **/
 
 export function runElwinsHelpers() {
-  const VERSION = "3.6.1";
+  const VERSION = "3.6.2";
   const MACRO_NAME = "elwin-helpers";
   const WORLD_MODULE_ID = "world";
   const MISC_MODULE_ID = "midi-item-showcase-community";
@@ -195,14 +195,14 @@ export function runElwinsHelpers() {
    * @typedef {object} TokenReactionsInfo
    * @property {ReactionData[]} reactions - List of reaction data associated to a token.
    * @property {boolean} canSeeAttacker - Flag to indicate of the owner of the reaction canSee the attacker.
-   * @property {Map<Token5e, boolean>} canSeeTargets - Map of flags mapped by token to indicate if the owner of the reaction canSee a target.
+   * @property {Map<string, boolean>} canSeeTargets - Map of flags mapped by token UUID to indicate if the owner of the reaction canSee a target.
    */
 
   /**
    * Token Third party reaction data.
    * @typedef {object} ReactionData
-   * @property {Token5e} token - The token having the third party reaction.
-   * @property {Item5e} item - The third party reaction item.
+   * @property {Token} token - The token having the third party reaction.
+   * @property {Item} item - The third party reaction item.
    * @property {Activity[]} activities - The third party reaction activities.
    * @property {Activity[]} allowedActivities - The third party reaction activities allowed for the current trigger,
    *                                            this is overwritten at each trigger execution.
@@ -512,28 +512,27 @@ export function runElwinsHelpers() {
   /**
    * Triggers isDamaged or isHealed third party reactions.
    *
-   * @param {Token5e} target - The target that is damaged/healed.
+   * @param {Token|TokenDocument} target - The target that is damaged/healed.
    * @param {object} options - Options passed by midi qol.
    */
   async function handlePreTargetDamageApplication(target, options) {
     if (debug) {
       console.warn(`${MACRO_NAME} | handlePreTargetDamageApplication.`, { target, options });
     }
-    let healingAdjustedTotalDamage = options?.damageItem?.healingAdjustedTotalDamage ?? 0;
-
+    const damageItem = options?.damageItem;
+    // A creature at 0 HP loses no hit points but is still damaged (e.g. ends Stable).
+    const damagedAtZero =
+      (damageItem.oldHP ?? 1) <= 0 && (damageItem.totalDamage ?? 0) > 0 && (damageItem.hpDamage ?? 0) >= 0;
     if (
-      options?.damageItem &&
-      healingAdjustedTotalDamage !== 0 &&
+      (damageItem.hpDamage !== 0 || damageItem.tempDamage > 0 || damagedAtZero) &&
       (options.workflow.hitTargets.has(target) || options.workflow.hitTargetsEC.has(target) || options.workflow.hasSave)
     ) {
-      // Set our own total damage for backward compatibility
-      options.damageItem.elwinHelpersEffectiveDamage = healingAdjustedTotalDamage;
-      const conditionAttr = "workflow.damageItem?.healingAdjustedTotalDamage";
-      if (healingAdjustedTotalDamage > 0) {
+      const conditionAttr = "workflow.damageItem?.hpDamage";
+      if (damageItem.hpDamage >= 0) {
         await handleThirdPartyReactions(options.workflow, ["isDamaged"], {
           item: options?.item,
           target,
-          extraActivationCond: `${conditionAttr} > 0`,
+          extraActivationCond: `${conditionAttr} >= 0`,
           reactionOptions: {
             damageItem: options?.damageItem,
           },
@@ -575,7 +574,7 @@ export function runElwinsHelpers() {
   /**
    * Handles the midi pre calculate damage hook event to cleanup any custom damage details before computing damage.
    *
-   * @param {Actor5e} actor - The actor being damaged.
+   * @param {Actor} actor - The actor being damaged.
    * @param {DamageDescription[]} damages - Damage descriptions.
    * @param {DamageApplicationOptions} options - Additional damage application options.
    * @returns {boolean} Explicitly return `false` to prevent damage application.
@@ -603,7 +602,7 @@ export function runElwinsHelpers() {
   /**
    * Handles the midi calculate damage hook event to process damagePrevention option.
    *
-   * @param {Actor5e} actor - The actor being damaged.
+   * @param {Actor} actor - The actor being damaged.
    * @param {DamageDescription[]} damages - Damage descriptions.
    * @param {DamageApplicationOptions} options - Additional damage application options.
    * @returns {boolean} Explicitly return `false` to prevent damage application.
@@ -629,6 +628,8 @@ export function runElwinsHelpers() {
         type: "none",
         value: -healingAdjustedTotalDamage,
         active: { DP: true, multiplier: 1 },
+        // TODO needed for dnd5e 6.1+
+        potential: { multiplier: 1 },
         properties: new Set(),
       });
       return true;
@@ -648,6 +649,8 @@ export function runElwinsHelpers() {
         type: "none",
         value: -damagePrevention,
         active: { DP: true, multiplier: 1 },
+        // TODO needed for dnd5e 6.1+
+        potential: { multiplier: 1 },
         properties: new Set(),
       });
     }
@@ -658,15 +661,29 @@ export function runElwinsHelpers() {
    * Handles the dnd5e can enchant hook. It allows to check extra conditions not supported by dnd5e enchantment restrictions.
    *
    * @param {Activity} activity - The enchantment activity.
-   * @param {Item5e} item - The item being enchanted.
+   * @param {Item} item - The item being enchanted.
    * @param {object[]} errors - The errors.
    */
   function handleDnd5eCanEnchant(activity, item, errors) {
     if (debug) {
       console.warn(`${MACRO_NAME} | handleDnd5eCanEnchant`, { activity, item, errors });
     }
-    // TODO: how to handle async in dndn5e hook...
-    const enchantmentEffect = activity.effects?.[0]?.effect;
+    const effectData = activity.effects?.[0];
+    if (!effectData) {
+      return;
+    }
+    // 1. Direct synchronous lookup on the parent item (what .effect used to do internally)
+    let enchantmentEffect = activity.item?.effects.get(effectData._id);
+
+    // 2. Optional fallback for non-compendium UUIDs (e.g., world items/actors)
+    if (!enchantmentEffect && effectData.uuid && !effectData.uuid.startsWith("Compendium.")) {
+      const resolved = fromUuidSync(effectData.uuid);
+      if (resolved instanceof ActiveEffect) {
+        enchantmentEffect = resolved;
+      }
+    }
+
+    // If still not resolved synchronously (e.g., an unloaded compendium effect), do nothing
     if (!enchantmentEffect) {
       return;
     }
@@ -986,61 +1003,6 @@ export function runElwinsHelpers() {
   }
 
   /**
-   * Replaces an activity consumption target, if it's an identifier, by the id of the corresponding item on the owner if found.
-   * @param {string} handlerName - Name of the calling function.
-   * @param {Item5e} item - The item to be updated or created.
-   * @param {object|Activity} activityOrData - The activity or activity data to update.
-   * @param {boolean} isData - Flag to indicate if the object received was an Activity data or an Activity class.
-   * @returns {object} The activity data if it was updated, null otherwise.
-   */
-  function replaceActivityConsumptionTargetIdentifierById(handlerName, item, activityOrData, isData) {
-    let index = 0;
-    let activityData = undefined;
-    let activityUuid = undefined;
-    for (let target of activityOrData.consumption.targets ?? []) {
-      if (
-        !target.target ||
-        !["itemUses", "material"].includes(target.type) ||
-        target.target.includes(".") ||
-        item.actor.items?.get(target.target)
-      ) {
-        // Consumption not refering an item, contains a UUID or contains a valid item ID.
-        index++;
-        continue;
-      }
-      // Support DDBI legacy suffix
-      const itemIdent = target.target;
-      const itemIdentLegacy = itemIdent + "-legacy";
-      const useItem = item.actor.items?.find(
-        (i) => (i.identifier === itemIdent || i.identifier === itemIdentLegacy) && i.system.uses?.max,
-      );
-      if (!useItem) {
-        // Could not find an item with the referred identifier having uses.
-        index++;
-        console.warn(
-          `${MACRO_NAME} | Adjust consumption target: Could not find an item with configured uses having identifier '${target.target}' from item ${item.id} on actor ${item.actor.uuid}`,
-        );
-        continue;
-      }
-      if (isData) {
-        activityData = activityOrData;
-        activityUuid ??= item.system?.activities?.get(activityOrData._id)?.uuid;
-      } else if (!activityData) {
-        activityData = activityOrData.toObject();
-        activityUuid ??= activityOrData.uuid;
-      }
-      activityData.consumption.targets[index].target = useItem.id;
-      if (debug) {
-        console.warn(
-          `${MACRO_NAME} | ${handlerName}: updated item activity consumption target from '${target.target}' to ${useItem.id} for path: ${activityUuid}.consumption.targets[${index}].target.`,
-        );
-      }
-      index++;
-    }
-    return activityData;
-  }
-
-  /**
    * Handles the rendering of a D&D 5e chat message.
    * @param {ChatMessage} chatMessage - The chat message to render.
    * @param {HTMLElement} html - The HTML element to render the message into.
@@ -1109,9 +1071,9 @@ export function runElwinsHelpers() {
    * @param {object} data - The parameters for the reaction flavor.
    * @param {User} data.user - The user to which the reaction dialog will be displayed.
    * @param {string} data.reactionTriggerName - Name of the TargetOnUse macroPass on which the reaction that was triggered.
-   * @param {Token5e} data.triggerToken - The token which initiated the third party reaction, usually the target of an attack (options.token).
-   * @param {Item5e} data.triggerItem - The item that triggered the reaction, usually the item used (workflow.item).
-   * @param {Token5e} data.reactionToken - The token for which the reaction dialog will be displayed.
+   * @param {Token|TokenDocument} data.triggerToken - The token or token document which initiated the third party reaction, usually the target of an attack (options.token).
+   * @param {Item} data.triggerItem - The item that triggered the reaction, usually the item used (workflow.item).
+   * @param {Token|TokenDocument} data.reactionToken - The token or token document for which the reaction dialog will be displayed.
    * @param {Roll} data.roll - Current D20 roll (attack roll, saving throw or ability test).
    * @param {boolean|undefined} data.showReactionAttackRoll - Option of what detail of the roll should be shown for the reaction,
    *                                                          if undefined the midi setting is used.
@@ -1121,7 +1083,8 @@ export function runElwinsHelpers() {
   function getReactionFlavor(data) {
     const { user, reactionTriggerName, triggerToken, triggerItem, reactionToken, roll, showReactionAttackRoll } = data;
 
-    const reactionOnSelf = triggerToken.document.uuid === reactionToken.document.uuid;
+    const reactionOnSelf =
+      (triggerToken?.uuid ?? triggerToken?.document.uuid) === (reactionToken?.uuid ?? reactionToken?.document.uuid);
     let reactionFlavor = "Unknow reaction trigger!";
     switch (reactionTriggerName) {
       case "isPreAttacked":
@@ -1213,6 +1176,7 @@ export function runElwinsHelpers() {
     };
     reactionFlavor = reactionFlavor.replace(/{[^}]+}/g, (k) => replacementData[k.slice(1, -1)]);
 
+    // TODO revise this for dnd5e 6.0+
     //{none: 'Attack Hits', d20: 'd20 roll only', all: 'Attack Roll Total', allCrit: 'Attack Roll Total + Critical'}
     if (["isHit", "isMissed", "isCrit", "isFumble", "isAttacked"].includes(reactionTriggerName)) {
       const showAttackRoll = showReactionAttackRoll ?? MidiQOL.configSettings().showReactionAttackRoll;
@@ -1309,6 +1273,7 @@ export function runElwinsHelpers() {
       return;
     }
 
+    // TODO is it ok if no drawn token in dnd5e 6.0+
     const reactionToken = fromUuidSync(reactionTokenUuid)?.object;
     if (!reactionToken) {
       console.warn(`${MACRO_NAME} | Missing reaction token.`, reactionTokenUuid);
@@ -1323,6 +1288,7 @@ export function runElwinsHelpers() {
 
     const atLeastOneReactionNone = filteredReactions.some((reactionData) => reactionData.reactionNone);
 
+    // TODO dnd5e 6.1+ check if the actor has the No Reactions effect
     // Check and terminate early for this actor, but only if there aren't any reactionNone
     if (!atLeastOneReactionNone && MidiQOL.checkRule("incapacitated") && MidiQOL.checkIncapacitated(reactionActor)) {
       if (debug) {
@@ -1385,6 +1351,11 @@ export function runElwinsHelpers() {
 
     let first = true;
     for (let target of targets) {
+      // TODO is it possible??
+      if (!target) {
+        console.warn(`${MACRO_NAME} | Invalid target in targets`, { targets });
+        continue;
+      }
       // Check and terminate early for this actor, but only if there aren't any reactionNone
       // Check each call after first in case the status changed or the reaction was used
       let reactionUsed = MidiQOL.hasUsedReaction(reactionActor);
@@ -1397,7 +1368,8 @@ export function runElwinsHelpers() {
         }
       }
       if (["isPostCheckSave"].includes(regTrigger)) {
-        roll = workflow.tokenSaves?.[target.document.uuid];
+        // TODO revise after MidiQOL 14.9+
+        roll = workflow.tokenSaves?.[target.uuid ?? target.document.uuid];
       }
       const tmpFilteredReactions = [];
       for (let reactionData of filteredReactions) {
@@ -1468,10 +1440,10 @@ export function runElwinsHelpers() {
    * and the trigger source, and the reaction activation condition.
    *
    * @param {MidiQOL.Workflow} workflow - The current MidiQOL workflow.
-   * @param {Item5e} triggerItem - The item that triggered a possible reaction.
-   * @param {Token5e} reactionToken - The token of the reaction's owner.
+   * @param {Item} triggerItem - The item that triggered a possible reaction.
+   * @param {Token|TokenDocument} reactionToken - The token or token document of the reaction's owner.
    * @param {TokenReactionsInfo} tokenReactionsInfo - Contains the reactions info associated to the reaction token uuid.
-   * @param {Token5e} target - The target of the trigger item.
+   * @param {Token|TokenDocument} target - The target of the trigger item.
    * @param {ReactionData} reactionData - The reaction data of the possible reaction.
    * @param {Activity} activity - The activity from the reaction data to test, null if reactionData.reactionNone is true.
    * @param {boolean} reactionUsed - If the actor has already used a reaction.
@@ -1479,7 +1451,7 @@ export function runElwinsHelpers() {
    * @param {object} options - Options that can be used in the different validations.
    * @param {string} options.extraActivationCond - Extra activation condition to be evaluated.
    *
-   * @returns {boolean} true if the reaction can be triggered, false otherwise.
+   * @returns Promise<{boolean}> true if the reaction can be triggered, false otherwise.
    */
   async function canTriggerReactionActivity(
     workflow,
@@ -1493,7 +1465,8 @@ export function runElwinsHelpers() {
     maxCastLevel,
     options = {},
   ) {
-    const self = reactionToken.document?.uuid === target.document?.uuid;
+    const targetUuid = target.uuid ?? target.document?.uuid;
+    const self = (reactionToken.uuid ?? reactionToken.document?.uuid) === targetUuid;
 
     // Check self conditions
     if (reactionData.ignoreSelf && self) {
@@ -1515,9 +1488,9 @@ export function runElwinsHelpers() {
     let allowedDisposition;
     const disposition = getReactionDisposition(reactionData, activity);
     if (disposition) {
-      allowedDisposition = reactionToken.document.disposition * disposition;
+      allowedDisposition = (reactionToken.disposition ?? reactionToken.document.disposition) * disposition;
     }
-    if (disposition && allowedDisposition !== triggerToken.document.disposition) {
+    if (disposition && allowedDisposition !== (triggerToken.disposition ?? triggerToken.document.disposition)) {
       if (debug) {
         console.warn(
           `${MACRO_NAME} | canTriggerReactionActivity - ${reactionData.item.name}-${
@@ -1525,7 +1498,7 @@ export function runElwinsHelpers() {
           }: disposition not allowed.`,
           {
             allowedDisposition,
-            triggerTokenDisp: triggerToken.document.disposition,
+            triggerTokenDisp: triggerToken.disposition ?? triggerToken.document.disposition,
           },
         );
       }
@@ -1535,8 +1508,11 @@ export function runElwinsHelpers() {
     // Check range condition
     const range = getReactionRange(reactionData, activity);
     if (range) {
-      const tmpDist = MidiQOL.computeDistance(reactionToken, triggerToken, { wallsBlock: range.wallsBlock });
-      if (tmpDist < 0 || tmpDist > range.value) {
+      const v14 = game.release.generation >= 14;
+      const tmpDist = v14
+        ? MidiQOL.getDistance(reactionToken, triggerToken, { wallsBlock: range.wallsBlock })
+        : MidiQOL.computeDistance(reactionToken, triggerToken, { wallsBlock: range.wallsBlock });
+      if (!Number.isFinite(tmpDist) || tmpDist < 0 || tmpDist > range.value) {
         if (debug) {
           console.warn(
             `${MACRO_NAME} | canTriggerReaction - ${reactionData.item.name}-${activity?.name ?? ""}: invalid distance.`,
@@ -1554,12 +1530,15 @@ export function runElwinsHelpers() {
     // Cache canSee results in reactionsInfo
     let canSeeTriggerSource;
     if (reactionData.triggerSource === "attacker") {
-      canSeeTriggerSource = tokenReactionsInfo.canSeeAttacker ??= MidiQOL.canSee(reactionToken, workflow.token);
+      canSeeTriggerSource = tokenReactionsInfo.canSeeAttacker ??= MidiQOL.canSee(
+        reactionToken,
+        workflow.token ?? workflow.tokenDocument,
+      );
     } else {
-      if (!tokenReactionsInfo.canSeeTargets?.has(target)) {
-        (tokenReactionsInfo.canSeeTargets ??= new Map()).set(target, MidiQOL.canSee(reactionToken, target));
+      if (!tokenReactionsInfo.canSeeTargets?.has(targetUuid)) {
+        (tokenReactionsInfo.canSeeTargets ??= new Map()).set(targetUuid, MidiQOL.canSee(reactionToken, target));
       }
-      canSeeTriggerSource = tokenReactionsInfo.canSeeTargets.get(target);
+      canSeeTriggerSource = tokenReactionsInfo.canSeeTargets.get(targetUuid);
     }
 
     if (!self && reactionData.canSee && !canSeeTriggerSource) {
@@ -1590,6 +1569,16 @@ export function runElwinsHelpers() {
         reactionCondition = reactionCondition || spellCondition;
       }
     }
+    // A forward (dnd5e's free casting of a granted spell) is checked as the activity it forwards to
+    const forwarded =
+      !reactionData.reactionNone && activity?.type === "forward"
+        ? reactionData.item?.system.activities.get(activity.activity?.id)
+        : undefined;
+    if (forwarded?.reactionCondition) {
+      reactionCondition = reactionCondition
+        ? `(${reactionCondition}) && (${forwarded.reactionCondition})`
+        : forwarded.reactionCondition;
+    }
 
     if (!reactionCondition && !options?.extraActivationCond) {
       return true;
@@ -1604,19 +1593,39 @@ export function runElwinsHelpers() {
         actorId: reactionToken?.actor?.id,
         actorUuid: reactionToken?.actor?.uuid,
         tokenId: reactionToken?.id,
-        tokenUuid: reactionToken?.document.uuid,
+        tokenUuid: reactionToken?.uuid ?? reactionToken?.document?.uuid,
         canSeeTriggerSource,
         get isMeleeAttack() {
-          return isMeleeAttack(workflow.activity, workflow.token, target, workflow.attackMode);
+          return isMeleeAttack(
+            workflow.activity,
+            workflow.token ?? workflow.tokenDocument,
+            target,
+            workflow.attackMode,
+          );
         },
         get isMeleeWeaponAttack() {
-          return isMeleeWeaponAttack(workflow.activity, workflow.token, target, workflow.attackMode);
+          return isMeleeWeaponAttack(
+            workflow.activity,
+            workflow.token ?? workflow.tokenDocument,
+            target,
+            workflow.attackMode,
+          );
         },
         get isRangedAttack() {
-          return isRangedAttack(workflow.activity, workflow.token, target, workflow.attackMode);
+          return isRangedAttack(
+            workflow.activity,
+            workflow.token ?? workflow.tokenDocument,
+            target,
+            workflow.attackMode,
+          );
         },
         get isRangedWeaponAttack() {
-          return isRangedWeaponAttack(workflow.activity, workflow.token, target, workflow.attackMode);
+          return isRangedWeaponAttack(
+            workflow.activity,
+            workflow.token ?? workflow.tokenDocument,
+            target,
+            workflow.attackMode,
+          );
         },
       },
     };
@@ -1751,7 +1760,7 @@ export function runElwinsHelpers() {
    *
    * @param {MidiQOL.Workflow} workflow - the current MidiQOL workflow.
    * @param {string} condition - the condition to evaluate.
-   * @param {Token5e} target - the target
+   * @param {Token|TokenDocument} target - the target
    * @param {object} options - options for the condition evaluation.
    *
    * @returns {boolean} true if the condition evaluates to true, false otherwise.
@@ -1768,7 +1777,7 @@ export function runElwinsHelpers() {
    *
    * @param {MidiQOL.Workflow} workflow - the current MidiQOL workflow.
    * @param {string} condition - the condition to evaluate.
-   * @param {Token5e} target - the target
+   * @param {Token|TokenDocument} target - the target
    * @param {object} options - options for the condition evaluation.
    *
    * @returns {boolean} true if the condition evaluates to true, false otherwise.
@@ -1824,13 +1833,14 @@ export function runElwinsHelpers() {
    * finally calls the associated post macro if defined.
    *
    * @param {MidiQOL.Workflow} workflow - the current MidiQOL workflow.
-   * @param {Toke5e} reactionToken - the token having third party reactions.
+   * @param {Token|TokenDocument} reactionToken - the token or token document having third party reactions.
    * @param {User} user - the user associated to the reaction token, or the GM is none active.
    * @param {string} reactionTrigger - the third party reaction trigger.
-   * @param {Token5e} target - the target of the third party reaction trigger.
+   * @param {Token|TokenDocument} target - the target of the third party reaction trigger.
    * @param {ReactionData[]} reactions - list of reaction data with their allowed activities from which the reaction token can choose to activate.
    * @param {Roll} roll - The D20 roll of the attack, saving throw or ability test.
    * @param {object} options - options to pass to macros.
+   * @return Promise<void> that resolves when the reactions have been processed.
    */
   async function callReactionsForToken(
     workflow,
@@ -1921,15 +1931,19 @@ export function runElwinsHelpers() {
         let reactionTargetUuid;
         foundry.utils.setProperty(reactionOptions.thirdPartyReaction, "triggerSource", triggerSource);
         if (triggerSource === "attacker") {
-          foundry.utils.setProperty(reactionOptions.thirdPartyReaction, "targetUuid", target.document.uuid);
+          foundry.utils.setProperty(
+            reactionOptions.thirdPartyReaction,
+            "targetUuid",
+            target.uuid ?? target.document.uuid,
+          );
           reactionTargetUuid = workflow.tokenUuid;
         } else {
           foundry.utils.setProperty(reactionOptions.thirdPartyReaction, "attackerUuid", workflow.tokenUuid);
-          reactionTargetUuid = target.document.uuid;
+          reactionTargetUuid = target.uuid ?? target.document.uuid;
         }
 
         const data = {
-          tokenUuid: reactionToken.document.uuid,
+          tokenUuid: reactionToken.uuid ?? reactionToken.document.uuid,
           reactionActivityList: reactionActivityUuids,
           triggerTokenUuid: reactionTargetUuid,
           reactionFlavor: getReactionFlavor({
@@ -1993,13 +2007,13 @@ export function runElwinsHelpers() {
    * @param {MidiQOL.Workflow} workflow - the current MidiQOL workflow.
    * @param {object} postActionData - Post actions data.
    * @param {Activity[]} [postActionData.reactionActivities] - Reaction activities that were prompted.
-   * @param {Token5e} [postActionData.reactionToken] - Token for which reactions were prompted.
-   * @param {Token5e} [postActionData.reactionTargetUuid] - UUID of the target token.
+   * @param {Token|TokenDocument} [postActionData.reactionToken] - Token or token document for which reactions were prompted.
+   * @param {string} [postActionData.reactionTargetUuid] - UUID of the target token.
    * @param {object} options - Reaction options
-   * @param {Actor5e} [options.actor] - Reaction target actor
-   * @param {Token5e} [options.target] - Target actor
+   * @param {Actor} [options.actor] - Reaction target actor
+   * @param {Token|TokenDocument} [options.target] - Target actor
    * @param {object} [options.thirdPartyReactionResult] - Result of the reaction execution.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} The promise that resolves when the post macro actions have been executed.
    */
   async function handleGenericPostMacro(workflow, postActionData, options) {
     if (!options?.thirdPartyReactionResult?.uuid) {
@@ -2055,21 +2069,22 @@ export function runElwinsHelpers() {
   /**
    * Returns a string containing two midi target divs, one to be displayed to GM and another one to be displayed to players.
    *
-   * @param {Token5e} targetToken - The token for which to display the name.
+   * @param {Token|TokenDocument} target - The token or token document for which to display the name.
    * @param {string} textTemplate - The text template which should contain the target variable (${tokenName}) to replaced by the proper one.
    *
    * @returns {string} Div texts for GM and non GM player.
    */
-  function getTargetDivs(targetToken, textTemplate) {
+  function getTargetDivs(target, textTemplate) {
     if (foundry.utils.isNewerVersion(game.modules.get("midi-qol")?.version ?? "0.0.0", "14.6")) {
-      const tokenData = targetToken.document?.uuid ? `data-token-uuid="${targetToken.document.uuid}"` : "";
+      const targetUuid = target?.uuid ?? target?.document?.uuid;
+      const tokenData = targetUuid ? `data-token-uuid="${targetUuid}"` : "";
       return textTemplate.replace(
         "${tokenName}",
-        `<span class="elwin-target-name" ${tokenData}>${getTokenName(targetToken)}</span>`,
+        `<span class="elwin-target-name" ${tokenData}>${getTokenName(target)}</span>`,
       );
     } else {
-      const gmText = textTemplate.replace("${tokenName}", getTokenName(targetToken));
-      const targetName = MidiQOL.getTokenPlayerName(targetToken);
+      const gmText = textTemplate.replace("${tokenName}", getTokenName(target));
+      const targetName = MidiQOL.getTokenPlayerName(target);
       const playerText = textTemplate.replace("${tokenName}", targetName);
       return `<div class="midi-qol-gmTokenName">${gmText}</div><div class="midi-qol-playerTokenName">${playerText}</div>`;
     }
@@ -2078,7 +2093,7 @@ export function runElwinsHelpers() {
   /**
    * Returns true if the item has the property.
    *
-   * @param {Item5e} item - Item to test for a property
+   * @param {Item} item - Item to test for a property
    * @param {string} propName - Name of the property to test.
    *
    * @returns {boolean} true if the item has the property, false otherwise.
@@ -2092,7 +2107,7 @@ export function runElwinsHelpers() {
    *
    * @param {object} damageItem - The MidiQOL damageItem to be updated.
    * @param {number|string} preventedDmg - The amount of damage prevented or one of the special values: ALL, 1HP.
-   * @param {Item5e} sourceItem - Source item of the damage prevention. (optional)
+   * @param {Item} sourceItem - Source item of the damage prevention. (optional)
    */
   function reduceAppliedDamage(damageItem, preventedDmg, sourceItem) {
     if (!(Number.isNumeric(preventedDmg) && Number(preventedDmg) > 0) && !["ALL", "1HP"].includes(preventedDmg)) {
@@ -2155,22 +2170,22 @@ export function runElwinsHelpers() {
       return;
     }
 
-    let effectiveTemp = hp.temp ?? 0;
-
-    const deltaTemp = healingAdjustedTotalDamage > 0 ? Math.min(effectiveTemp, healingAdjustedTotalDamage) : 0;
+    const oldTemp = hp.temp ?? 0;
+    const deltaTemp = healingAdjustedTotalDamage > 0 ? Math.min(oldTemp, healingAdjustedTotalDamage) : 0;
+    // A positive tempMax lowers the maximum, which can force the current value down.
     const deltaHP = Math.clamp(healingAdjustedTotalDamage - deltaTemp, -hp.damage + tempMax, hp.value - tempMax);
-    const oldTempHP = hp.temp ?? 0;
-    const newTempHP = Math.floor(Math.max(0, effectiveTemp - deltaTemp, temp));
+    const newTempHP = Math.max(oldTemp - deltaTemp, temp);
 
     damageItem.oldHP = hp.value;
     damageItem.newHP = hp.value - deltaHP;
-    damageItem.oldTempHP = oldTempHP;
+    damageItem.oldTempHP = oldTemp;
     damageItem.newTempHP = newTempHP;
     damageItem.hpDamage = deltaHP;
     damageItem.tempDamage = deltaTemp;
     damageItem.totalDamage = totalDamage;
     damageItem.oldTempMax = hp.tempmax ?? 0;
     damageItem.newTempMax = tempMax !== 0 ? damageItem.oldTempMax - tempMax : damageItem.oldTempMax;
+    // TODO in dnd5e 6.1+ this it not part of damageItem anymore
     damageItem.healingAdjustedTotalDamage = healingAdjustedTotalDamage;
   }
 
@@ -2190,13 +2205,17 @@ export function runElwinsHelpers() {
         healingAdjustedTotalDamage: undefined,
       };
     }
+    const detailHeals = function (d) {
+      return d.type === "healing" || !!d.active?.absorption || !!d.active?.type?.absorption;
+    };
+
     let { totalDamage, temp, healing, vitality, tempMax } = damages.reduce(
       (acc, d) => {
         if (d.type === "temphp") acc.temp += d.value;
         else if (d.type === "vitality")
           acc.vitality += d.value; // Vitality damage (positive) or healing (negative)
         else if (d.type === "maximum") acc.tempMax += d.value;
-        else if (d.type === "healing" || d.active?.absorption || d.active?.type?.absorption) acc.healing += d.value;
+        else if (detailHeals(d)) acc.healing += d.value;
         else if (d.type !== "midi-none") acc.totalDamage += d.value;
         return acc;
       },
@@ -2206,16 +2225,15 @@ export function runElwinsHelpers() {
     // Adjust damage
     totalDamage = Math.max(0, totalDamage);
     tempMax = Math.trunc(tempMax);
-    let healingAdjustedTotalDamage = totalDamage + healing;
-    healingAdjustedTotalDamage =
-      healingAdjustedTotalDamage < 0 ? Math.ceil(healingAdjustedTotalDamage) : Math.floor(healingAdjustedTotalDamage);
-    return { totalDamage, temp, healing, vitality, tempMax, healingAdjustedTotalDamage };
+    let change = totalDamage + healing;
+    change = change > 0 ? Math.floor(change) : Math.ceil(change);
+    return { totalDamage, temp, healing, vitality, tempMax, healingAdjustedTotalDamage: change };
   }
 
   /**
    * Returns true if the item is a ramged weapon.
    *
-   * @param {Item5e} item - The item used.
+   * @param {Item} item - The item used.
    *
    * @returns {boolean} true if the item is a ranged weapon, false otherwise.
    */
@@ -2226,7 +2244,7 @@ export function runElwinsHelpers() {
   /**
    * Returns true if the item is a melee weapon.
    *
-   * @param {Item5e} item - The item used.
+   * @param {Item} item - The item used.
    *
    * @returns {boolean} true if the item is a melee weapon, false otherwise.
    */
@@ -2237,7 +2255,7 @@ export function runElwinsHelpers() {
   /**
    * Returns true if the item is a ramged weapon.
    *
-   * @param {Item5e} item - The item used.
+   * @param {Item} item - The item used.
    *
    * @returns {boolean} true if the item is a ranged weapon, false otherwise.
    */
@@ -2248,47 +2266,31 @@ export function runElwinsHelpers() {
   /**
    * Returns true if the attack is a melee attack. It also handle the case of weapons with the thrown property or monsters' ranged weapons.
    *
-   * @param {Activity|Item5e} activityOrItem - The activity or item used to attack.
-   * @param {Token5e} sourceToken - The attacker's token.
-   * @param {Token5e} targetToken - The target's token.
+   * @param {Activity|Item} activityOrItem - The activity or item used to attack.
+   * @param {Token|TokenDocument} source - The attacker's token or token document.
+   * @param {Token|TokenDocument} target - The target's token or token document.
    * @param {string} attackMode - The attack mode selected for the attack activity, if empty uses activity's default.
    * @param {boolean} checkThrownWeapons - Flag to indicate if the distance must be validated for thrown/ranged weapons.
    *
    * @returns {boolean} true if the attack is a melee weapon attack, false otherwise.
    */
-  function isMeleeAttack(activityOrItem, sourceToken, targetToken, attackMode = "", checkThrownWeapons = true) {
-    return isMeleeAttackByClassification(
-      null,
-      null,
-      activityOrItem,
-      sourceToken,
-      targetToken,
-      attackMode,
-      checkThrownWeapons,
-    );
+  function isMeleeAttack(activityOrItem, source, target, attackMode = "", checkThrownWeapons = true) {
+    return isMeleeAttackByClassification(null, null, activityOrItem, source, target, attackMode, checkThrownWeapons);
   }
 
   /**
    * Returns true if the attack is a melee weapon attack. It also handle the case of weapons with the thrown property or monsters' ranged weapons.
    *
-   * @param {Activity|Item5e} activityOrItem - The activity or item used to attack.
-   * @param {Token5e} sourceToken - The attacker's token.
-   * @param {Token5e} targetToken - The target's token.
+   * @param {Activity|Item} activityOrItem - The activity or item used to attack.
+   * @param {Token|TokenDocument} source - The attacker's token or token document.
+   * @param {Token|TokenDocument} target - The target's token or token document.
    * @param {string} attackMode - The attack mode selected for the attack activity, if empty uses activity's default.
    * @param {boolean} checkThrownWeapons - Flag to indicate if the distance must be validated for thrown/ranged weapons.
    *
    * @returns {boolean} true if the attack is a melee weapon attack, false otherwise.
    */
-  function isMeleeWeaponAttack(activityOrItem, sourceToken, targetToken, attackMode = "", checkThrownWeapons = true) {
-    return isMeleeAttackByClassification(
-      null,
-      "wak",
-      activityOrItem,
-      sourceToken,
-      targetToken,
-      attackMode,
-      checkThrownWeapons,
-    );
+  function isMeleeWeaponAttack(activityOrItem, source, target, attackMode = "", checkThrownWeapons = true) {
+    return isMeleeAttackByClassification(null, "wak", activityOrItem, source, target, attackMode, checkThrownWeapons);
   }
 
   /**
@@ -2296,9 +2298,9 @@ export function runElwinsHelpers() {
    *
    * @param {string[]|null} classifications - Array of supported attack classifications.
    * @param {string} subActionType - The allowed sub action type of the activity.
-   * @param {Activity|Item5e} activityOrItem - The activity or item the used for the attack.
-   * @param {Token5e} sourceToken - The attacker's token.
-   * @param {Token5e} targetToken - The target's token.
+   * @param {Activity|Item} activityOrItem - The activity or item the used for the attack.
+   * @param {Token|TokenDocument} source - The attacker's token or token document.
+   * @param {Token|TokenDocument} target - The target's token or token document.
    * @param {string} attackMode - The attack mode selected for the attack activity, if empty uses activity's default.
    * @param {boolean} checkThrownWeapons - Flag to indicate if the distance must be validated for thrown/ranged weapons.
    * @returns {boolean} true if the attack is a ranged weapon attack, false otherwise.
@@ -2307,8 +2309,8 @@ export function runElwinsHelpers() {
     classifications,
     subActionType,
     activityOrItem,
-    sourceToken,
-    targetToken,
+    source,
+    target,
     attackMode = "",
     checkThrownWeapons = true,
   ) {
@@ -2338,9 +2340,11 @@ export function runElwinsHelpers() {
       return true;
     }
 
-    // TODO what to do with attackMode === "ranged", will need to wait for Monster Manual
+    const v14 = game.release.generation >= 14;
     const gridUnits = canvas.grid.units;
-    const distance = MidiQOL.computeDistance(sourceToken, targetToken, { wallsBlock: true });
+    const distance = v14
+      ? MidiQOL.getDistance(source, target, { wallsBlock: true })
+      : MidiQOL.computeDistance(source, target, { wallsBlock: true });
     // Note: reach on activities is set from melee weapon item range if not overriden.
     const defaultUnits = getDefaultLengthUnits();
     const defaultReach = dnd5e.utils.convertLength(5, "ft", gridUnits, { strict: false });
@@ -2357,47 +2361,31 @@ export function runElwinsHelpers() {
   /**
    * Returns true if the attack is a ranged attack. It also handle the case of weapons with the thrown property.
    *
-   * @param {Activity|Item5e} activityOrItem - The activity or item used to attack.
-   * @param {Token5e} sourceToken - The attacker's token.
-   * @param {Token5e} targetToken - The target's token.
+   * @param {Activity|Item} activityOrItem - The activity or item used to attack.
+   * @param {Token|TokenDocument} source - The attacker's token or token document.
+   * @param {Token|TokenDocument} target - The target's token or token document.
    * @param {string} attackMode - The attack mode selected for the attack activity, if empty uses activity's default.
    * @param {boolean} checkThrownWeapons - Flag to indicate if the distance must be validated for thrown/ranged weapons.
    *
    * @returns {boolean} true if the attack is a ranged weapon attack, false otherwise.
    */
-  function isRangedAttack(activityOrItem, sourceToken, targetToken, attackMode = "", checkThrownWeapons = true) {
-    return isRangedAttackByClassification(
-      null,
-      null,
-      activityOrItem,
-      sourceToken,
-      targetToken,
-      attackMode,
-      checkThrownWeapons,
-    );
+  function isRangedAttack(activityOrItem, source, target, attackMode = "", checkThrownWeapons = true) {
+    return isRangedAttackByClassification(null, null, activityOrItem, source, target, attackMode, checkThrownWeapons);
   }
 
   /**
    * Returns true if the attack is a ranged weapon attack. It also handle the case of weapons with the thrown property.
    *
-   * @param {Activity|Item5e} activity - The activity or item used to attack.
-   * @param {Token5e} sourceToken - The attacker's token.
-   * @param {Token5e} targetToken - The target's token.
+   * @param {Activity|Item} activity - The activity or item used to attack.
+   * @param {Token|TokenDocument} source - The attacker's token or token document.
+   * @param {Token|TokenDocument} target - The target's token or token document.
    * @param {string} attackMode - The attack mode selected for the attack activity, if empty uses activity's default.
    * @param {boolean} checkThrownWeapons - Flag to indicate if the distance must be validated for thrown/ranged weapons.
    *
    * @returns {boolean} true if the attack is a ranged weapon attack, false otherwise.
    */
-  function isRangedWeaponAttack(activityOrItem, sourceToken, targetToken, attackMode = "", checkThrownWeapons = true) {
-    return isRangedAttackByClassification(
-      null,
-      "wak",
-      activityOrItem,
-      sourceToken,
-      targetToken,
-      attackMode,
-      checkThrownWeapons,
-    );
+  function isRangedWeaponAttack(activityOrItem, source, target, attackMode = "", checkThrownWeapons = true) {
+    return isRangedAttackByClassification(null, "wak", activityOrItem, source, target, attackMode, checkThrownWeapons);
   }
 
   /**
@@ -2405,9 +2393,9 @@ export function runElwinsHelpers() {
    *
    * @param {string[]|null} classifications - Array of supported attack classifications.
    * @param {string} subActionType - The allowed sub action type of the activity.
-   * @param {Activity|Item5e} activityOrItem - The activity or item the used for the attack.
-   * @param {Token5e} sourceToken - The attacker's token.
-   * @param {Token5e} targetToken - The target's token.
+   * @param {Activity|Item} activityOrItem - The activity or item the used for the attack.
+   * @param {Token|TokenDocument} source - The attacker's token or token document.
+   * @param {Token|TokenDocument} target - The target's token or token document.
    * @param {string} attackMode - The attack mode selected for the attack activity, if empty uses activity's default.
    * @param {boolean} checkThrownWeapons - Flag to indicate if the distance must be validated for thrown/ranged weapons.
    * @returns {boolean} true if the attack is a ranged weapon attack, false otherwise.
@@ -2416,8 +2404,8 @@ export function runElwinsHelpers() {
     classifications,
     subActionType,
     activityOrItem,
-    sourceToken,
-    targetToken,
+    source,
+    target,
     attackMode = "",
     checkThrownWeapons = true,
   ) {
@@ -2449,7 +2437,10 @@ export function runElwinsHelpers() {
       return false;
     }
 
-    const distance = MidiQOL.computeDistance(sourceToken, targetToken, { wallsBlock: true });
+    const v14 = game.release.generation >= 14;
+    const distance = v14
+      ? MidiQOL.getDistance(source, target, { wallsBlock: true })
+      : MidiQOL.computeDistance(source, target, { wallsBlock: true });
     // Note: reach on activities is set from melee weapon item range if not overriden.
     const gridUnits = canvas.grid.units;
     const defaultUnits = getDefaultLengthUnits();
@@ -2475,7 +2466,7 @@ export function runElwinsHelpers() {
   /**
    * Selects all the tokens that are within X distance of the source token for the current game user.
    *
-   * @param {Token5e} sourceToken - The reference token from which to compute the distance.
+   * @param {Token|TokenDocument} source - The reference token or token document from which to compute the distance.
    * @param {number} distance - The distance from the reference token.
    * @param {object} options - Optional parameters.
    * @param {number} [options.disposition=null] - The disposition of tokens: same(1), opposite(-1), neutral(0), ignore(null).
@@ -2483,10 +2474,10 @@ export function runElwinsHelpers() {
    * @param {boolean} [options.updateSelected=true] - Flag to indicate if the user's target selection should be updated.
    * @param {boolean} [options.isSeen=false] - Flag to indicate if the targets must be sensed by the source token.
    *
-   * @returns {Token5e[]} An array of Token instances that were selected.
+   * @returns {Token[]} An array of Token instances that were selected.
    */
   function selectTargetsWithinX(
-    sourceToken,
+    source,
     distance,
     options = { disposition: null, includeSource: false, updateSelected: true, isSeen: false },
   ) {
@@ -2495,7 +2486,7 @@ export function runElwinsHelpers() {
     options.updateSelected ??= true;
     options.isSeen ??= false;
 
-    let aoeTargets = MidiQOL.findNearby(options.disposition, sourceToken, distance, {
+    let aoeTargets = MidiQOL.findNearby(options.disposition, source, distance, {
       isSeen: options.isSeen,
       includeToken: options.includeSource,
     });
@@ -2515,7 +2506,7 @@ export function runElwinsHelpers() {
    * @param {string} text - The text to insert in the chat message.
    * @param {object} options - Optional parameters.
    * @param {string[]} [options.targetUuids=null] - The UUIDs of the target tokens which names are contained in the text.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} Promise that resolves when the chat message has been updated.
    */
   async function insertTextIntoMidiItemChatMessage(position, chatMessage, text, options = {}) {
     if (foundry.utils.isNewerVersion(game.modules.get("midi-qol")?.version ?? "0.0.0", "14.6")) {
@@ -2602,7 +2593,7 @@ export function runElwinsHelpers() {
    * @param {string} text - The text to insert in the MidiQOL item card.
    * @param {object} [options] - Optional parameters.
    * @param {string[]} [options.targetUuids=null] - The UUIDs of the target tokens which names are contained in the text.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} Promise that resolves when the chat message has been updated.
    */
   async function insertTextIntoMidiItemCard(position, workflow, text, options = {}) {
     const chatMessage = MidiQOL.getCachedChatMessage(workflow.itemCardUuid);
@@ -2648,6 +2639,7 @@ export function runElwinsHelpers() {
    * Converts a workflow's critical into a normal hit.
    *
    * @param {MidiQOL.Workflow} workflow - The current MidiQOL workflow.
+   * @returns {Promise<void>} Promise that resolves when the workflow has been updated.
    */
   async function convertCriticalToNormalHit(workflow) {
     if (!workflow.isCritical) {
@@ -2660,10 +2652,11 @@ export function runElwinsHelpers() {
     workflow.workflowOptions.noCritical = true;
 
     const configSettings = MidiQOL.configSettings();
+    // TODO revise when MidiQOL 14.9+ can use has() with token uuid
     for (let tokenUuid of Object.keys(workflow.hitDisplayData)) {
       if (
-        !workflow.hitTargets.some((t) => t.document.uuid === tokenUuid) &&
-        !workflow.hitTargetsEC.some((t) => t.document.uuid === tokenUuid)
+        !workflow.hitTargets.some((t) => (t.uuid ?? t.document?.uuid) === tokenUuid) &&
+        !workflow.hitTargetsEC.some((t) => (t.uuid ?? t.document?.uuid) === tokenUuid)
       ) {
         // Skip targets that are not hit.
         continue;
@@ -2705,7 +2698,9 @@ export function runElwinsHelpers() {
     // TODO remove if midi-qol fixes this in checkHits or displayAttackRoll
     const targets = workflow.targets;
     if (workflow.attackRoll?.dice.length) {
-      const targetAC = targets.size === 1 ? workflow.hitDisplayData[targets.first().document.uuid].ac : null;
+      const target = targets.first();
+      const targetUuid = target?.uuid ?? target?.document?.uuid;
+      const targetAC = targets.size === 1 ? workflow.hitDisplayData[targetUuid].ac : null;
       workflow.attackRoll.options.target = targetAC;
       workflow.attackRoll.dice[0].options.target = targetAC;
     }
@@ -3013,9 +3008,9 @@ export function runElwinsHelpers() {
    * Applies programmatically an enchantment to the specified item.
    * @param {MidiQOL.Workflow} workflow - The current MidiQOL workflow.
    * @param {object} enchantmentEffectData - The enchantment effect data to apply.
-   * @param {Item5e} itemToEnchant- The item to enchant.
+   * @param {Item} itemToEnchant- The item to enchant.
    * @param {boolean} deleteExisting=true - Deletes any existing enchantment having workflow.activity.uuid as origin.
-   * @returns {ActiveEffect5e} The applied enchantment effect.
+   * @returns Promise<{ActiveEffect5e}> The applied enchantment effect.
    */
   async function applyEnchantmentToItem(workflow, enchantmentEffectData, itemToEnchant, deleteExisting = true) {
     if (debug) {
@@ -3062,7 +3057,7 @@ export function runElwinsHelpers() {
    *
    * @param {object} enchantmentEffectData
    * @param {object} [options] - Dnd5e enchantment options.
-   * @returns
+   * @returns Promise<ActiveEffect5e> The created enchantment effect.
    */
   async function createEnchantment(enchantmentEffectData, options) {
     if (debug) {
@@ -3095,9 +3090,9 @@ export function runElwinsHelpers() {
    * @param {MidiQOL.Workflow} workflow - The current MidiQOL workflow.
    * @param {Activity} activity - The enchant activity to which the enchantment belongs.
    * @param {object} enchantmentEffectData - The enchantment effect data to apply.
-   * @param {Item5e} itemToEnchant- The item to enchant.
+   * @param {Item} itemToEnchant- The item to enchant.
    * @param {boolean} deleteExisting=true - Deletes any existing enchantment having workflow.activity.uuid as origin.
-   * @returns {ActiveEffect5e} The applied enchantment effect.
+   * @returns {Promise<ActiveEffect5e>} The applied enchantment effect.
    */
   async function applyEnchantmentToItemFromOtherActivity(
     workflow,
@@ -3145,8 +3140,8 @@ export function runElwinsHelpers() {
   /**
    * Returns a list of equipped weapons for a specified actor.
    *
-   * @param {Actor5e} sourceActor - Actor for which to list equipped weapons.
-   * @returns {Item5e[]} A list of equipped weapons.
+   * @param {Actor} sourceActor - Actor for which to list equipped weapons.
+   * @returns {Item[]} A list of equipped weapons.
    */
   function getEquippedWeapons(sourceActor) {
     return (
@@ -3162,8 +3157,8 @@ export function runElwinsHelpers() {
   /**
    * Returns a list of equipped melee weapons for a specified actor.
    *
-   * @param {Actor5e} sourceActor - Actor for which to list equipped melee weapons.
-   * @returns {Item5e[]} A list of equipped melee weapons.
+   * @param {Actor} sourceActor - Actor for which to list equipped melee weapons.
+   * @returns {Item[]} A list of equipped melee weapons.
    */
   function getEquippedMeleeWeapons(sourceActor) {
     return (
@@ -3181,8 +3176,8 @@ export function runElwinsHelpers() {
   /**
    * Returns a list of equipped ranged weapons for a specified actor.
    *
-   * @param {Actor5e} sourceActor - Actor for which to list equipped ranged weapons.
-   * @returns {Item5e[]} A list of equipped ranged weapons.
+   * @param {Actor} sourceActor - Actor for which to list equipped ranged weapons.
+   * @returns {Item[]} A list of equipped ranged weapons.
    */
   function getEquippedRangedWeapons(sourceActor) {
     return (
@@ -3200,7 +3195,7 @@ export function runElwinsHelpers() {
   /**
    * Returns `modern` or `legacy` depending on the specified item rules version.
    *
-   * @param {Item5e} item - The item for which to determine the rules version.
+   * @param {Item} item - The item for which to determine the rules version.
    * @returns {string} 'legacy' or 'modern' depending on the item's source rules.
    */
   function getRules(item) {
@@ -3451,39 +3446,51 @@ export function runElwinsHelpers() {
    * Marks the specified UUIDs as attached to the specified token. When the token moves, the attached
    * entities, will be updated accordingly (x, y, elevation, rotation).
    *
-   * @param {Token5e} token - Token on which to attach entities.
+   * @param {Token|TokenDocument} token - Token or token document on which to attach entities.
    * @param {string[]} entityUuids - Array of UUIDs of the entities to be attached to the token.
+   * @returns {Promise<void>} Promise that resolves when the entities have been attached.
    */
   async function attachToToken(token, entityUuids) {
     if (debug) {
       console.warn(`${MACRO_NAME} | attachToToken`, { token, entityUuids });
     }
+    const tokenDocument = token instanceof TokenDocument ? token : token.document;
+    if (!tokenDocument) {
+      console.error(`${MACRO_NAME} | attachToToken | Invalid token or token document`, { token });
+      return;
+    }
     let moduleId = WORLD_MODULE_ID;
-    let attachedEntityUuids = token.document.flags[moduleId]?.attached?.attachedEntityUuids ?? [];
+    let attachedEntityUuids = tokenDocument.flags[moduleId]?.attached?.attachedEntityUuids ?? [];
     if (!attachedEntityUuids.length) {
       moduleId = MISC_MODULE_ID;
-      attachedEntityUuids = token.document.flags[moduleId]?.attached?.attachedEntityUuids ?? [];
+      attachedEntityUuids = tokenDocument.flags[moduleId]?.attached?.attachedEntityUuids ?? [];
     }
-    await token.document.setFlag(moduleId, "attached.attachedEntityUuids", attachedEntityUuids.concat(...entityUuids));
+    await tokenDocument.setFlag(moduleId, "attached.attachedEntityUuids", attachedEntityUuids.concat(...entityUuids));
   }
 
   /**
    * Removes the specified UUIDs from the entities attached to the specified token.
    *
-   * @param {Token5e} token - Token from which to detach entities.
+   * @param {Token|TokenDocument} token - Token or token document from which to detach entities.
    * @param {string[]} entityUuids - Array of UUIDs of the entities to be detached from the token.
+   * @returns {Promise<void>} Promise that resolves when the entities have been detached.
    */
   async function detachFromToken(token, entityUuids) {
     if (debug) {
       console.warn(`${MACRO_NAME} | detachFromToken`, { token, entityUuids });
     }
+    const tokenDocument = token instanceof TokenDocument ? token : token.document;
+    if (!tokenDocument) {
+      console.error(`${MACRO_NAME} | detachFromToken | Invalid token or token document`, { token });
+      return;
+    }
     let moduleId = WORLD_MODULE_ID;
-    let attachedEntityUuids = token.document.flags[moduleId]?.attached?.attachedEntityUuids ?? [];
+    let attachedEntityUuids = tokenDocument.flags[moduleId]?.attached?.attachedEntityUuids ?? [];
     if (!attachedEntityUuids.length) {
       moduleId = MISC_MODULE_ID;
-      attachedEntityUuids = token.document.flags[moduleId]?.attached?.attachedEntityUuids ?? [];
+      attachedEntityUuids = tokenDocument.flags[moduleId]?.attached?.attachedEntityUuids ?? [];
     }
-    await token.document.setFlag(
+    await tokenDocument.setFlag(
       moduleId,
       "attached.attachedEntityUuids",
       attachedEntityUuids.filter((u) => !entityUuids.includes(u)),
@@ -3501,6 +3508,7 @@ export function runElwinsHelpers() {
    * @param {boolean} [options.sync] - Flag to indicate that when the size of the template/region changes,
    *    it must also be reflected on the attached entities in addition of the position attributes.
    *    Note: currently only synching AmbientLight is supported.
+   * @returns {Promise<void>} Promise that resolves when the entities have been attached.
    */
   async function attachToTemplate(templateDocument, entityUuids, options) {
     if (debug) {
@@ -3539,6 +3547,7 @@ export function runElwinsHelpers() {
    *
    * @param {MeasuredTemplateDocument|RegionDocument} templateDocument - Template/region document from which to detach entities.
    * @param {string[]} entityUuids - Array of UUIDs of the entities to be detached from the template/region document.
+   * @returns {Promise<void>} Promise that resolves when the entities have been detached.
    */
   async function detachFromTemplate(templateDocument, entityUuids) {
     if (debug) {
@@ -3685,9 +3694,10 @@ export function runElwinsHelpers() {
    *
    * @param {Actor} actor - The actor to stabilize.
    * @param {Activity|Item} source - The activity or item causing the stabilization.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} Promise that resolves when the actor has been stabilized.
    */
   async function stabilize(actor, source) {
+    // TODO revise to use MidiQOL generic action instead...
     if (!actor) {
       return;
     }
@@ -3725,9 +3735,9 @@ export function runElwinsHelpers() {
    *
    * @param {object} options - Paramaters for the stabilize function, same as expected by a midi macro call or DAE macro call.
    * @param {object[]} options.args - The arguments passed to the macro
-   * @param {Actor5e} options.actor - The actor doing the stabilization.
+   * @param {Actor} options.actor - The actor doing the stabilization.
    * @param {object} options.scope - The scope of the macro call.
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} Promise that resolves when the stable condition expiration has been handled.
    */
   async function stableConditionExpiration({ args, actor, scope }) {
     if (args[0] === "off") {
@@ -3784,12 +3794,12 @@ export function runElwinsHelpers() {
     if (!item) {
       const compendiumIndex = await game.packs
         .get(`${MISC_MODULE_ID}.${basePackageName ?? "misc-items"}${rules === "legacy" ? "" : "-2024"}`)
-        .getIndex({ fields: ["type", "name", "identifier", "system.type", "system.source.rules"] });
+        .getIndex({ fields: ["system.type", "system.source"] });
       const itemUuid = compendiumIndex.find(
         (id) =>
           id.type === itemType &&
           (!type || id.system.type?.value === type) &&
-          (!subtype || id.system.subtype?.value === subtype) &&
+          (!subtype || id.system.type?.subtype === subtype) &&
           id.system.identifier === identifier &&
           elwinHelpers.getRules(id) === rules,
       )?.uuid;
@@ -3868,8 +3878,8 @@ export function runElwinsHelpers() {
     /**
      * Returns the html content for the dialog generated using the specified values.
      *
-     * @param {Item5e[]} items - List of items
-     * @param {Item5e} defaultItem - Default item, if null or not part of items, the first one is used.
+     * @param {Item[]} items - List of items
+     * @param {Item} defaultItem - Default item, if null or not part of items, the first one is used.
      *
      * @returns {string} the html content to display in the dialog.
      */
@@ -4002,11 +4012,11 @@ export function runElwinsHelpers() {
      * A helper constructor function which displays the item selection dialog.
      *
      * @param {string} title - The title to display.
-     * @param {Item5e[]} items - List of items from which to select an item.
-     * @param {Item5e} defaultItem - If specified, item to be selected by default,
+     * @param {Item[]} items - List of items from which to select an item.
+     * @param {Item} defaultItem - If specified, item to be selected by default,
      *                                if null or not part of items, the first one is used.
      *
-     * @returns {Promise<Item5e|null>}  Resolves with the selected item, if any.
+     * @returns {Promise<Item|null>}  Resolves with the selected item, if any.
      */
     static createDialog(title, items, defaultItem) {
       if (!(items?.length > 0)) {
@@ -4050,10 +4060,11 @@ export function runElwinsHelpers() {
     /**
      * Returns the html content for the dialog generated using the specified values.
      *
-     * @param {Token5e[]} tokens - List of tokens
-     * @param {Token5e} defaultToken - Default token, if null or not part of tokens, the first one is used.
+     * @param {Token[]} tokens - List of tokens
+     * @param {Token} defaultToken - Default token, if null or not part of tokens, the first one is used.
      *
      * @returns {string} the html content to display in the dialog.
+     * @returns {Promise<HTMLElement>} the html content to display in the dialog.
      */
     static async getContent(tokens, defaultToken) {
       let tokenContent = "";
@@ -4218,7 +4229,7 @@ export function runElwinsHelpers() {
   /**
    * Returns the numeric value of the specified actor's size value.
    *
-   * @param {Actor5e} actor actor for which to get the size value.
+   * @param {Actor} actor actor for which to get the size value.
    *
    * @returns {number} the numeric value of the specified actor's size value.
    */
@@ -4234,7 +4245,7 @@ export function runElwinsHelpers() {
    * @returns {number} the numeric value of the specified size.
    */
   function getSizeValue(size) {
-    return Object.keys(CONFIG.DND5E.actorSizes).indexOf(size ?? "med");
+    return CONFIG.DND5E.actorSizes[size ?? "med"]?.numerical;
   }
 
   /**
@@ -4293,15 +4304,18 @@ export function runElwinsHelpers() {
    * Returns the intersection point on the target token between the source token and target token and the ray used to compute the intersection.
    * The possible segments are computed using the same algo as MidiQOL uses to compute attack distances.
    *
-   * @param {Token5e} sourceToken - The source token.
-   * @param {Token5e} targetToken - The target token.
+   * @param {Token|TokenDocument} source - The source token or token document.
+   * @param {Token|TokenDocument} target - The target token or token document.
    *
    * @returns {{point: {x: number, y: number}, segment:{x: number, y: number}[]}} the intersection point between the source token and target token and the ray used to compute the intersection.
    */
-  function getAttackSegment(sourceToken, targetToken) {
+  function getAttackSegment(source, target) {
+    // TODO revise to use v14 functions
     if (!canvas || !canvas.scene || !canvas.grid || !canvas.dimensions) {
       return undefined;
     }
+    const sourceToken = source instanceof TokenDocument ? source.object : source;
+    const targetToken = target instanceof TokenDocument ? target.object : target;
     if (!sourceToken || !targetToken) {
       return undefined;
     }
@@ -4353,13 +4367,14 @@ export function runElwinsHelpers() {
   /**
    * Get the distance segments between two objects. Based on midi-qol code used in getDistance.
    *
-   * @param {Token5e} t1 - The first token.
-   * @param {Token5e} t2 - The second token.
+   * @param {Token} t1 - The first token.
+   * @param {Token} t2 - The second token.
    * @param {boolean} wallBlocking - Whether to consider walls as blocking.
    *
    * @return {{x: number, y: number}[][]} an array of segments representing the distance between the two tokens.
    */
   function getDistanceSegments(t1, t2, wallBlocking = false) {
+    // TODO revise to use v14 functions
     const actor = t1.actor;
     const ignoreWallsFlag = foundry.utils.getProperty(actor, "flags.midi-qol.ignoreWalls");
     if (ignoreWallsFlag) {
@@ -4420,6 +4435,7 @@ export function runElwinsHelpers() {
    * @return {number[]} Array of distances for each segment.
    */
   function simpleMeasureDistances(segments, options = {}) {
+    // TODO revise to use v14 functions
     return segments.map((s) => {
       const result = canvas.grid.measurePath(s);
       return !options.gridSpaces ? result.euclidean : result.distance;
@@ -4429,12 +4445,13 @@ export function runElwinsHelpers() {
   /**
    * Calculate the height difference between two tokens based on their elevation and dimensions.
    *
-   * @param {Token5e} t1 - The first token.
-   * @param {Token5e} t2 - The second token.
+   * @param {Token} t1 - The first token.
+   * @param {Token} t2 - The second token.
    *
    * @return {number} the height difference between the two tokens
    */
   function calculateTokeHeightDifference(t1, t2) {
+    // TODO revise to use v14 functions
     const t1Elevation = t1.document.elevation ?? 0;
     const t2Elevation = t2.document.elevation ?? 0;
     const t1TopElevation =
@@ -4469,6 +4486,7 @@ export function runElwinsHelpers() {
    * @returns {number} the total measured distance including the vertical distance.
    */
   function getDistanceAdjustedByVerticalDist(horizDistance, vertDistance) {
+    // TODO revise to use v14 functions
     const rule = canvas.grid.diagonalRule;
     let distance = horizDistance;
     if (["555", "5105"].includes(rule)) {
@@ -4488,7 +4506,7 @@ export function runElwinsHelpers() {
   /**
    * Returns the position where to move the token so its border is next to the specified point.
    *
-   * @param {Token5e} token - The token to be moved.
+   * @param {Token|TokenDocument} token - The token or token document to be moved.
    * @param {{x: number, y: number}} point - The point next to which to move the token.
    * @param {object} options - Options
    * @param {boolean} [options.snapToGrid] - If the the returned position will be snapped to grid or not.
@@ -4496,12 +4514,19 @@ export function runElwinsHelpers() {
    * @returns {{x: number, y: number}} the position where to move the token so its border is next to the specified point.
    */
   function getMoveTowardsPosition(token, point, options = { snapToGrid: true }) {
-    const moveTowardsRay = new foundry.canvas.geometry.Ray(token.center, point);
-    const tokenIntersects = token.bounds.segmentIntersections(moveTowardsRay.A, moveTowardsRay.B);
+    const tokenObj = token instanceof TokenDocument ? token.object : token;
+    if (!tokenObj) {
+      if (debug) {
+        console.warn(`${MACRO_NAME} | getMoveTowardsPosition no token object found`, { token });
+      }
+      return undefined;
+    }
+    const moveTowardsRay = new foundry.canvas.geometry.Ray(tokenObj.center, point);
+    const tokenIntersects = tokenObj.bounds.segmentIntersections(moveTowardsRay.A, moveTowardsRay.B);
     if (!tokenIntersects?.length) {
       if (debug) {
         console.warn(`${MACRO_NAME} | getMoveTowardsPosition no segmentIntersections found`, {
-          tokenBounds: token.bounds,
+          tokenBounds: tokenObj.bounds,
           moveTowardsRay,
         });
       }
@@ -4514,16 +4539,16 @@ export function runElwinsHelpers() {
       moveTowardsRay.B,
       moveTowardsRay.distance - centerToBounds.distance,
     );
-    const tokenPos = { x: rayToCenter.B.x - token.w / 2, y: rayToCenter.B.y - token.h / 2 };
+    const tokenPos = { x: rayToCenter.B.x - tokenObj.w / 2, y: rayToCenter.B.y - tokenObj.h / 2 };
     let tokenPosSnapped = undefined;
     if (options?.snapToGrid && canvas.grid.type !== CONST.GRID_TYPES.GRIDLESS) {
-      const isTiny = token.document.width < 1 && token.document.height < 1;
+      const isTiny = tokenObj.document.width < 1 && tokenObj.document.height < 1;
       const mode = canvas.grid.isHexagonal
         ? CONST.GRID_SNAPPING_MODES.CORNER
         : isTiny
           ? CONST.GRID_SNAPPING_MODES.EDGE_MIDPOINT
           : CONST.GRID_SNAPPING_MODES.CORNER;
-      tokenPosSnapped = canvas.grid.getSnappedPoint(tokenPos, { mode }, { token });
+      tokenPosSnapped = canvas.grid.getSnappedPoint(tokenPos, { mode }, { token: tokenObj });
     }
     if (debug) {
       console.warn(`${MACRO_NAME} | getMoveTowardsPosition`, { tokenPos, tokenPosSnapped });
@@ -4539,18 +4564,27 @@ export function runElwinsHelpers() {
    * An unoccupied space will be prioritized over an occupied one. If a nearToken is specified
    * the position returned must be adjacent to this token.
    *
-   * @param {Token5e} token - The token for which to find a space where it could be moved.
+   * @param {Token|TokenDocument} token - The token or token document for which to find a space where it could be moved.
    * @param {{x: number, y: number}} destPos - The token's tentative destination position.
-   * @param {Token5e} nearToken - If defined, the final position of the token must be adjacent to this token.
+   * @param {Token|TokenDocument} nearToken - If defined, the final position of the token must be adjacent to this token.
    *
    * @returns {{pos: {x: number, y: number}, occupied: boolean}} the token's preferred final destination with a flag to indicate if its already occupied by another token.
    */
   function findMovableSpaceNearDest(token, destPos, nearToken) {
-    const tokenInitialDestBounds = new PIXI.Rectangle(destPos.x, destPos.y, token.w, token.h).getBounds();
-    if (token.checkCollision(tokenInitialDestBounds.center, { type: "move", mode: "any" })) {
+    // TODO revise to use v14 functions
+    const tokenObj = token instanceof TokenDocument ? token.object : token;
+    if (!tokenObj) {
+      if (debug) {
+        console.warn(`${MACRO_NAME} | findMovableSpaceNearDest no token object found`, { token });
+      }
+      return undefined;
+    }
+    const nearTokenObj = nearToken instanceof TokenDocument ? nearToken.object : nearToken;
+    const tokenInitialDestBounds = new PIXI.Rectangle(destPos.x, destPos.y, tokenObj.w, tokenObj.h).getBounds();
+    if (tokenObj.checkCollision(tokenInitialDestBounds.center, { type: "move", mode: "any" })) {
       if (debug) {
         console.warn(`${MACRO_NAME} | findMovableSpaceNearDest (wall collision initial destination)`, {
-          tokenCenterPos: token.center,
+          tokenCenterPos: tokenObj.center,
           tokenDestCenterPos: tokenInitialDestBounds.center,
           wallCollision: true,
         });
@@ -4558,7 +4592,7 @@ export function runElwinsHelpers() {
       return undefined;
     }
 
-    const size = Math.max(token.document.width, token.document.height);
+    const size = Math.max(tokenObj.document.width, tokenObj.document.height);
     const isTiny = size < 1;
     let mode = 0;
     let gridIncrement = 1;
@@ -4576,25 +4610,25 @@ export function runElwinsHelpers() {
     const posGen = nearbyPositionsGenerator(destPos, gridIncrement, gridDistance);
 
     let nearTokenShape = undefined;
-    if (nearToken) {
+    if (nearTokenObj) {
       if (canvas.grid.isHexagonal) {
         // Use padded poly otherwise overlaps does not work for certain adjacent grid spaces.
         const points = canvas.grid.getBorderPolygon(
-          nearToken.document.width,
-          nearToken.document.height,
+          nearTokenObj.document.width,
+          nearTokenObj.document.height,
           CONFIG.Canvas.objectBorderThickness,
         );
-        nearTokenShape = new PIXI.Polygon(points).translate(nearToken.x, nearToken.y);
+        nearTokenShape = new PIXI.Polygon(points).translate(nearTokenObj.x, nearTokenObj.y);
       } else {
-        nearTokenShape = nearToken.bounds;
+        nearTokenShape = nearTokenObj.bounds;
       }
     }
 
     const quadtree = canvas.tokens.quadtree;
-    let collisionTest = (o, r) => o.t.id !== token.id && o.r.intersects(r);
+    let collisionTest = (o, r) => o.t.id !== tokenObj.id && o.r.intersects(r);
     if (canvas.grid.isHexagonal) {
       collisionTest = (o, _) => {
-        if (o.t.id === token.id) {
+        if (o.t.id === tokenObj.id) {
           return false;
         }
         const points = canvas.grid.getBorderPolygon(
@@ -4603,7 +4637,7 @@ export function runElwinsHelpers() {
           -CONFIG.Canvas.objectBorderThickness,
         );
         const currentTokenShape = new PIXI.Polygon(points).translate(o.t.x, o.t.y);
-        return currentTokenShape.overlaps(token.testCollisitionShape);
+        return currentTokenShape.overlaps(tokenObj.testCollisitionShape);
       };
     }
     let testIter = null;
@@ -4612,7 +4646,7 @@ export function runElwinsHelpers() {
 
     while (!(testIter = posGen.next()).done) {
       const testPos = testIter.value;
-      const testPosSnapped = canvas.grid.getSnappedPoint(testPos, { mode }, { token });
+      const testPosSnapped = canvas.grid.getSnappedPoint(testPos, { mode }, { token: tokenObj });
       let adjTargetShape;
       let adjTargetForNeighborTestShape;
 
@@ -4623,10 +4657,10 @@ export function runElwinsHelpers() {
           const tmpPoints = canvas.grid.getBorderPolygon(1, 1, 0);
           adjTargetForNeighborTestShape = new PIXI.Polygon(tmpPoints).translate(tmpPos.x, tmpPos.y);
         }
-        const points = canvas.grid.getBorderPolygon(token.document.width, token.document.height, 0);
+        const points = canvas.grid.getBorderPolygon(tokenObj.document.width, tokenObj.document.height, 0);
         adjTargetShape = new PIXI.Polygon(points).translate(testPosSnapped.x, testPosSnapped.y);
       } else {
-        adjTargetShape = new PIXI.Rectangle(testPosSnapped.x, testPosSnapped.y, token.w, token.h).getBounds();
+        adjTargetShape = new PIXI.Rectangle(testPosSnapped.x, testPosSnapped.y, tokenObj.w, tokenObj.h).getBounds();
       }
 
       const paddedAdjTargetShape = adjTargetShape.clone().pad(-CONFIG.Canvas.objectBorderThickness);
@@ -4635,7 +4669,7 @@ export function runElwinsHelpers() {
 
       let touchesNearToken = true;
       let insideNearToken = false;
-      if (nearToken) {
+      if (nearTokenObj) {
         adjTargetForNeighborTestShape ??= adjTargetShape;
         touchesNearToken = nearTokenShape.overlaps(adjTargetForNeighborTestShape);
         insideNearToken = nearTokenShape.overlaps(paddedAdjTargetShape);
@@ -4657,7 +4691,7 @@ export function runElwinsHelpers() {
       }
       const testPosCenter = paddedAdjTargetBounds.center;
       // Test if token can move from destPost to this new position
-      const wallCollision = token.checkCollision(testPosCenter, {
+      const wallCollision = tokenObj.checkCollision(testPosCenter, {
         origin: tokenInitialDestBounds.center,
         type: "move",
         mode: "any",
@@ -4667,21 +4701,21 @@ export function runElwinsHelpers() {
           console.warn(`${MACRO_NAME} | findMovableSpaceNearDest (wall collision)`, {
             testPos,
             testPosCenter,
-            origin: token.center,
+            origin: tokenObj.center,
             wallCollision,
           });
         }
         continue;
       }
       // Set shape on current token to be used by grid collision test
-      token.testCollisitionShape = paddedAdjTargetShape;
+      tokenObj.testCollisitionShape = paddedAdjTargetShape;
       const overlappingTokens = quadtree.getObjects(paddedAdjTargetBounds, { collisionTest });
       if (debug) {
         console.warn(`${MACRO_NAME} | findMovableSpaceNearDest (token collision)`, {
           testPos,
           testPosSnapped,
           testPosCenter,
-          origin: token.center,
+          origin: tokenObj.center,
           tokenCollision: !!overlappingTokens.size,
           overlappingTokens,
         });
@@ -4719,6 +4753,7 @@ export function runElwinsHelpers() {
    * @returns the generator function of positions around the specific startingPoint.
    */
   function* nearbyPositionsGenerator(startingPoint, gridIncrement, gridDistance) {
+    // TODO revise to use v14 functions
     const gridLoc = canvas.grid.getOffset(startingPoint);
     // Adjust starting location for partial grid distance increment on square grids only
     if (gridIncrement < 1 && canvas.grid.type === CONST.GRID_TYPES.SQUARE) {
@@ -4794,7 +4829,7 @@ export function runElwinsHelpers() {
    * Registers third party reactions for the specified token.
    *
    * @param {MidiQOL.Workflow} workflow - The current MidiQL workflow.
-   * @param {Token5e} reactionToken - The token for which to register third party reactions.
+   * @param {Token} reactionToken - The token for which to register third party reactions.
    * @param {OnUseMacros} onUseMacros - On use macros of the token matching the current trigger from which to extract the reaction data.
    */
   async function registerThirdPartyReactions(workflow, reactionToken, onUseMacros) {
@@ -4848,7 +4883,7 @@ export function runElwinsHelpers() {
    * in the current workflow.
    *
    * @param {MidiQOL.Workflow} workflow - The current MidiQOL workflow.
-   * @param {Token5e} reactionToken - The token for which to register third party reactions.
+   * @param {Token} reactionToken - The token for which to register third party reactions.
    * @param {string} macroName - The macroName
    * @param {string} targetOnUse - The targetOnUse trigger
    * @param {TprOptions} options - Options for the reaction registration.
@@ -4921,7 +4956,9 @@ export function runElwinsHelpers() {
     }
 
     workflow.thirdPartyReactions ??= {};
-    const tokenReactionsInfo = (workflow.thirdPartyReactions[reactionToken.document.uuid] ??= { reactions: [] });
+    const tokenReactionsInfo = (workflow.thirdPartyReactions[reactionToken.document.uuid] ??= {
+      reactions: [],
+    });
     const reactionInfo = {
       token: reactionToken,
       item: reactionItem,
@@ -4957,9 +4994,9 @@ export function runElwinsHelpers() {
    * Note: this uses the same logic has MidiQOL in Workflow.callMacro.
    *
    * @param {string} macroName - Name of the macro which should be associated to an item.
-   * @param {Actor5e} actor - The current workflow actor.
+   * @param {Actor} actor - The current workflow actor.
    *
-   * @returns {{{Item5e} item, {Activity} activity} the item or activity associated to the specified macroName.
+   * @returns Promise<{{Item} item, {Activity} activity}> the item or activity associated to the specified macroName.
    */
   async function getItemOrActivityFromMacroName(workflow, macroName, actor) {
     // Phase 1: Parse and resolve context
@@ -5034,22 +5071,36 @@ export function runElwinsHelpers() {
       return false;
     }
 
-    if (item.type === "spell") {
+    if (activity.type === "cast" && activity.cachedSpell) {
+      const spell = activity.cachedSpell;
+      // Get the first usable activity - this is what spell.use() will use
+      const spellActivity = spell.system?.activities?.filter((a) => a.canUse)?.[0];
+    }
+    // A forward (dnd5e's free casting of a granted spell) is checked as the activity it forwards to
+    const forwarded = activity.type === "forward" ? item.system.activities.get(activity.activity?.id) : undefined;
+    if (activity.type === "forward" && !forwarded) {
+      return false;
+    }
+    const isSpell = item.type === "spell";
+    if (isSpell) {
       if (MidiQOL.configSettings().ignoreSpellReactionRestriction) {
         // No need to check usage
         return true;
-      } else if (item.system.prepared === 0 && item.system.method === "spell") {
-        // Filter out unprepared spells
+      }
+      // Filter out unprepared spells
+      if (item.system.prepared === 0 && item.system.method === "spell") {
         if (debug) {
           console.warn(`${MACRO_NAME} | checkActivityUsage - ${item.name}-${activity.name}: spell not prepared.`);
         }
         return false;
-      } else if (
+      }
+      // Filter spells that can't be cast due to no available slots of required level
+      if (
+        !forwarded &&
         item.system.level > 0 &&
         !["atwill", "innate"].includes(item.system.method) &&
         item.system.level > maxCastLevel
       ) {
-        // Filter spells that can't be cast due to no available slots of required level
         if (debug) {
           console.warn(
             `${MACRO_NAME} | checkActivityUsage - ${item.name}-${activity.name}: spell no available slots of required level.`,
@@ -5058,9 +5109,19 @@ export function runElwinsHelpers() {
         return false;
       }
     }
+
     // Use dnd5e's consumption checks for all items/spells
-    const config = activity._prepareUsageConfig({ create: false });
-    const canUse = await activity._prepareUsageUpdates(config, { returnErrors: true });
+    // As dnd5e's forward use: the forwarded activity pays the forward's consumption, not its own
+    const checked = forwarded ?? activity;
+    const config = checked._prepareUsageConfig(
+      forwarded
+        ? { create: false, cause: { activity: activity.relativeUUID }, consume: { resources: false, spellSlot: false } }
+        : { create: false },
+    );
+    if (isSpell) {
+      foundry.utils.setProperty(config, "consume.spellSlot", false);
+    }
+    const canUse = await checked._prepareUsageUpdates(config, { returnErrors: true });
     if (canUse instanceof Array) {
       // insufficent uses available
       if (debug) {
@@ -5085,14 +5146,14 @@ export function runElwinsHelpers() {
 
   /**
    * Returns the token name to be displayed in messages.
-   * @param {Token5e} entity
+   * @param {Token|TokenDocument} entity - Token of token document for which to get the name.
    * @returns {string} the token name to be displayed.
    */
   function getTokenName(entity) {
     if (!entity) {
       return "<unknown>";
     }
-    if (!(entity instanceof foundry.canvas.placeables.Token)) {
+    if (!(entity instanceof foundry.canvas.placeables.Token) && !(entity instanceof TokenDocument)) {
       return "<unknown>";
     }
     if (MidiQOL.configSettings().useTokenNames) {
@@ -5131,13 +5192,14 @@ export function runElwinsHelpers() {
 
   /**
    * Returns the token image to display.
-   * @param {Token5e} token the token for which to determine the image.
+   * @param {Token|TokenDocument} token - The token or token document for which to determine the image.
    * @returns {Promise<String>} the token image to display.
    */
   async function getTokenImage(token) {
-    let img = token.document?.texture.src ?? token.actor?.img;
-    if (MidiQOL.configSettings().usePlayerPortrait && token.actor?.type === "character") {
-      img = token.actor?.img ?? token.document?.texture.src;
+    const tokenDoc = token instanceof TokenDocument ? token : token?.document;
+    let img = tokenDoc?.texture?.src ?? tokenDoc?.actor?.img;
+    if (MidiQOL.configSettings().usePlayerPortrait && tokenDoc?.actor?.type === "character") {
+      img = tokenDoc?.actor?.img ?? tokenDoc?.texture?.src;
     }
     if (foundry.helpers.media.VideoHelper.hasVideoExtension(img ?? "")) {
       img = await game.video.createThumbnail(img ?? "", { width: 100, height: 100 });
@@ -5148,7 +5210,7 @@ export function runElwinsHelpers() {
   /**
    * Returns the actor's maximum cast level for reactions.
    *
-   * @param {Actor5e} actor - Actor for which to get the maximum cast level allowed for reactions.
+   * @param {Actor} actor - Actor for which to get the maximum cast level allowed for reactions.
    * @returns {integer} the actor's maximum cast level for reactions.
    */
   function maxReactionCastLevel(actor) {
@@ -5240,7 +5302,7 @@ export function runElwinsHelpers() {
 
   /**
    * Resolve an ActivityMacro specification.
-   * @return Promise<{item: Item5e, activity: Activity, sourceItemUuid: string} | undefined>
+   * @return Promise<{item: Item, activity: Activity, sourceItemUuid: string} | undefined>
    */
   async function resolveActivityMacroCall(name, context) {
     const { macroItem, macroActivity } = context;

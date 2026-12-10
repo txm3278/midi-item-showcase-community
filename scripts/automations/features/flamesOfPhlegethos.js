@@ -3,7 +3,7 @@
 // Rerolls ones on fire damage spells. It also adds a flame effect that sheds light on the caster when
 // a spell with fire damage is cast and an aura effect that allows to damage any creature within 5' hitting him
 // with a melee attack.
-// v3.3.4
+// v3.3.5
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -153,7 +153,10 @@ export async function flamesOfPhlegethos({ speaker, actor, token, character, ite
       return;
     }
     const closeDist = dnd5e.utils.convertLength(5, "ft", canvas.grid.units, { strict: false });
-    const dist = MidiQOL.computeDistance(token, targetToken, true);
+    const v14 = game.release.generation >= 14;
+    const dist = v14
+      ? MidiQOL.getDistance(token, targetToken, { wallsBlock: true })
+      : MidiQOL.computeDistance(token, targetToken, { wallsBlock: true });
     if (dist < 0 || dist > closeDist) {
       // Attacker farther than 5'
       if (debug) {
@@ -361,11 +364,6 @@ export async function flamesOfPhlegethos({ speaker, actor, token, character, ite
         },
       },
     };
-    // Temporary fix for DAE on v14, remove when fixed in DAE
-    if (workflow.isTurn) {
-      flamesEffectData.duration.value = 1;
-      flamesEffectData.duration.units = "rounds";
-    }
 
     if (game.modules.get("tokenmagic")?.active) {
       flamesEffectData.changes.push({

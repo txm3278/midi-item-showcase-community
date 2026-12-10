@@ -167,10 +167,10 @@
           "requireIdentification": false,
           "requireMagic": false
         },
+        "otherActivityId": "",
         "behaviors": [],
         "flags": {},
         "useConditionReason": "",
-        "otherActivityId": "",
         "macroData": {
           "name": "",
           "command": ""

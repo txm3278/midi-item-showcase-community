@@ -2,7 +2,7 @@
 // Fighter - Psi Warrior - Telekinetic Master
 // Adds Telekinesis spell as a free use or one that consumes a Psionic Energy die,
 // it also handles special Bonus Weapon Attack.
-// v1.2.1
+// v1.2.2
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE [on],[off],[each]
@@ -134,7 +134,7 @@ async function handleOnUsePreItemRoll(actor, sourceItem) {
  *
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
  * @param {Actor} actor - The owner of the Telekinetic Master item.
- * @param {Item5e} sourceItem - The Telekinetic Master item.
+ * @param {Item} sourceItem - The Telekinetic Master item.
  */
 async function handleOnUsePostActiveEffects(workflow, actor, sourceItem) {
   const refundResource = async function () {
@@ -283,7 +283,7 @@ async function displayBonusActionInfo(actor, token, sourceItem, debug) {
   await actor.setFlag(MODULE_ID, "telekineticMaster.bonus", true);
 
   // Add chat message saying a bonus attack can be made
-  const message = await TextEditor.enrichHTML(
+  const message = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
     `<p><strong>${sourceItem.name}</strong> - You can make a special bonus weapon attack [[/item ${sourceItem.id} activity=${
       bonusWeaponAttackActivity.id
     }]].</p>`,
@@ -294,7 +294,7 @@ async function displayBonusActionInfo(actor, token, sourceItem, debug) {
   );
   MidiQOL.addUndoChatMessage(
     await ChatMessage.create({
-      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
       content: message,
       speaker: ChatMessage.getSpeaker({ actor, token: token?.document }),
       whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),
@@ -305,7 +305,7 @@ async function displayBonusActionInfo(actor, token, sourceItem, debug) {
 /**
  * Returns the Bonus Weapon Attack activity of the Telekinetic Master item.
  *
- * @param {Item5e} sourceItem - The Telekinetic Master item.
+ * @param {Item} sourceItem - The Telekinetic Master item.
  *
  * @returns {Activity} The Bonus Weapon Attack activity, undefined if not found.
  */
@@ -354,9 +354,11 @@ async function doBonusAttack(workflow, sourceItem, weaponItem) {
     return;
   }
   try {
+    // TODO revise when MidiQOL 14.9+
+    const target = workflow.targets.first();
     const config = {
       midiOptions: {
-        targetUuids: workflow.targets.size ? [workflow.targets.first().document.uuid] : undefined,
+        targetUuids: target ? [target.uuid ?? target.document.uuid] : undefined,
         workflowOptions: { autoRollAttack: true, targetConfirmation: !workflow.targets.size ? "always" : undefined },
       },
     };

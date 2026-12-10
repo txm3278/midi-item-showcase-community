@@ -45,22 +45,26 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": "An energy tether has been created between you and the target"
+          "chatFlavor": "An energy tether has been created between you and the target",
+          "value": ""
         },
         "duration": {
           "concentration": false,
           "value": "",
           "units": "inst",
           "special": "",
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
             "_id": "bAjDOs9V0fZYdjmi",
+            "uuid": null,
             "level": {}
           },
           {
             "_id": "YP2QLxlBrwy51W9m",
+            "uuid": null,
             "level": {}
           }
         ],
@@ -78,7 +82,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "affects": {
             "count": "1",
@@ -104,6 +109,7 @@
         "useConditionText": "",
         "effectConditionText": "",
         "name": "Create Tether",
+        "img": "",
         "midiProperties": {
           "identifier": "create-tether",
           "otherActivityCompatible": false,
@@ -114,6 +120,9 @@
           "triggeredActivityRollAs": "self",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -128,13 +137,16 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
+        "behaviors": [],
         "flags": {},
         "visibility": {
           "level": {},
@@ -162,6 +174,31 @@
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
         },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true
       },
       "DPUf3LHt8jEZJayP": {
@@ -182,12 +219,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": "You share damage with the tethered creature"
+          "chatFlavor": "You share damage with the tethered creature",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -199,7 +238,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -226,6 +266,7 @@
               "denomination": 0,
               "bonus": "",
               "types": [],
+              "modifiers": [],
               "scaling": {
                 "number": 1
               }
@@ -243,7 +284,8 @@
           "dc": {
             "calculation": "",
             "formula": "18"
-          }
+          },
+          "visible": true
         },
         "useConditionText": "",
         "effectConditionText": "",
@@ -270,6 +312,9 @@
           "otherActivityCompatible": false,
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -282,14 +327,18 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "name": "Share Damage",
+        "img": "",
+        "behaviors": [],
         "flags": {},
         "visibility": {
           "level": {},
@@ -306,6 +355,31 @@
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
         },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true,
         "friendlySave": "default"
       }
@@ -317,7 +391,7 @@
       "items": [],
       "repeatable": false
     },
-    "advancement": []
+    "advancement": {}
   },
   "effects": [
     {
@@ -326,24 +400,11 @@
       "duration": {
         "value": 1,
         "units": "rounds",
-        "expiry": "turnStart"
+        "expiry": "turnStart",
+        "expired": false
       },
       "disabled": false,
       "_id": "bAjDOs9V0fZYdjmi",
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "ItemMacro,preTargetDamageApplication",
-          "priority": 20
-        },
-        {
-          "key": "macro.itemMacro",
-          "mode": 0,
-          "value": "",
-          "priority": 20
-        }
-      ],
       "description": "",
       "transfer": false,
       "statuses": [],
@@ -354,6 +415,7 @@
           "selfTargetAlways": false,
           "dontApply": false,
           "stackable": "noneName",
+          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "none",
           "specialDuration": [],
@@ -377,9 +439,7 @@
           "wallsBlock": "system"
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -388,8 +448,39 @@
       "tint": "#ffffff",
       "img": "icons/magic/death/skull-energy-light-purple.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "ItemMacro,preTargetDamageApplication",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "APjzCj84gF3ReO5B",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "macro.itemMacro",
+            "value": "",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "FPgrnGHGw38T6BUp",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!WhldjXAfNM2rNt4M.bAjDOs9V0fZYdjmi"
     },
     {
@@ -398,11 +489,11 @@
       "duration": {
         "value": 1,
         "units": "rounds",
-        "expiry": "turnStart"
+        "expiry": "turnStart",
+        "expired": false
       },
       "disabled": false,
       "_id": "YP2QLxlBrwy51W9m",
-      "changes": [],
       "description": "",
       "transfer": false,
       "statuses": [],
@@ -413,6 +504,7 @@
           "selfTargetAlways": false,
           "dontApply": false,
           "stackable": "noneName",
+          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "none",
           "specialDuration": []
@@ -437,8 +529,25 @@
       "tint": "#ffffff",
       "img": "icons/magic/death/skull-energy-light-purple.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "conditions": "{}",
+        "magical": false,
+        "rider": {
+          "statuses": []
+        }
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!WhldjXAfNM2rNt4M.YP2QLxlBrwy51W9m"
     }
   ],

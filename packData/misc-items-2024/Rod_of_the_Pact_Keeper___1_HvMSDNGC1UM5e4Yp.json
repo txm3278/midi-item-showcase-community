@@ -33,7 +33,7 @@
         {
           "key": "flags.midi-qol.optional.rodOfThePactKeeper.force",
           "mode": 5,
-          "value": "item.itemType === \"spell\" && item.sourceClass === \"warlock\"",
+          "value": "item.itemType === \"spell\" && item.classIdentifier === \"warlock\"",
           "priority": 20
         },
         {

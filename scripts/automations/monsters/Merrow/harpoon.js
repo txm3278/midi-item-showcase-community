@@ -2,7 +2,7 @@
 // Author: Elwin#1410
 // Read First!!!!
 // Pulls the target towards the owner if the target is of the appropriate size and the attack hits.
-// v1.0.0
+// v1.0.1
 // Dependencies:
 //  - DAE
 //  - MidiQOL "on use" actor macro [postActiveEffects]
@@ -74,7 +74,11 @@ export async function harpoon({ speaker, actor, token, character, item, args, sc
     return;
   }
   const distAdj = dnd5e.utils.convertLength(5, "ft", canvas.grid.units, { strict: false });
-  const maxDist = MidiQOL.computeDistance(token, target, { includeCover: false }) - distAdj;
+  const v14 = game.release.generation >= 14;
+  const maxDist =
+    (v14
+      ? MidiQOL.getDistance(token, target, { wallsBlock: true, includeCover: false })
+      : MidiQOL.computeDistance(token, target, { wallsBlock: true, includeCover: false })) - distAdj;
   if (maxDist <= 0) {
     // No distance to pull
     if (debug) {
@@ -97,15 +101,28 @@ export async function harpoon({ speaker, actor, token, character, item, args, sc
     });
   } else {
     await pullSuccessful(token, target, maxDist, maxPulledDist);
-    const itemCard = MidiQOL.getCachedChatMessage(workflow.itemCardUuid);
     await elwinHelpers.insertTextIntoMidiItemCard("afterSavesDisplay", workflow, flavor);
   }
 }
 
+/**
+ * Pulls the target towards the source token.
+ *
+ * @param {Token|TokenDocument} sourceToken - Source token or token document.
+ * @param {Token|TokenDocument} targetToken - Target token or token document.
+ * @param {number} maxDist - Maximum distance to pull.
+ * @param {number} maxPulledDist - Maximum distance the target can be pulled.
+ */
 async function pullSuccessful(sourceToken, targetToken, maxDist, maxPulledDist, _) {
   const pulledDist = dnd5e.utils.convertLength(maxPulledDist, "ft", canvas.grid.units, { strict: false });
-  await MidiQOL.moveTokenAwayFromPoint(targetToken, Math.max(-maxDist, -pulledDist), sourceToken.center, {
-    ignoreWalls: false,
-    ignoreTokens: true,
-  });
+  // TODO revise after MidiQOL 14.9+
+  await MidiQOL.moveTokenAwayFromPoint(
+    targetToken,
+    Math.max(-maxDist, -pulledDist),
+    sourceToken.object?.center || sourceToken.center,
+    {
+      ignoreWalls: false,
+      ignoreTokens: true,
+    },
+  );
 }
