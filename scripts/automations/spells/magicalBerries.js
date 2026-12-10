@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Read First!!!!
 // Magical Berries created by the Goodberry spell.
-// v1.0.0
+// v1.0.1
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -133,7 +133,7 @@ export async function deleteMagicalBerries(actorUuid, goodberryExpirationEventWa
       speaker: { scene: game.canvas.scene?.id, alias: game.user?.name, user: game.user?.id },
       content: goodberryExpirationEventWarn + " " + deletedItems.map((it) => it.name).join(),
       whisper: whisperTo.map((u) => u.id),
-      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
     });
   }
 }
@@ -217,7 +217,10 @@ async function handlePreItemRoll(workflow, debug) {
   // Note: we auto roll because the healing is a fixed value.
   foundry.utils.setProperty(workflow.workflowOptions, "autoRollDamage", "always");
 
-  if (workflow.activity?.identifier === "feed-to-other" && workflow.targets.first()?.id !== workflow.token.id) {
+  // TODO revise for dnd5e 6.1: consumable has property for food and water
+  const targetToken = workflow.targets?.first();
+  const targetUuid = targetToken?.uuid ?? targetToken?.document?.uuid;
+  if (workflow.activity?.identifier === "feed-to-other" && targetUuid !== workflow.tokenUuid) {
     if (
       game.modules.get("rest-recovery")?.active &&
       foundry.utils.getProperty(workflow.item, "flags.rest-recovery.data.consumable") &&
@@ -277,9 +280,10 @@ async function handlePostActiveEffects(workflow) {
   if (!targetToken) {
     return;
   }
+  const targetUuid = targetToken.uuid ?? targetToken.document?.uuid;
   if (
     !(
-      targetToken.id !== workflow.token.id &&
+      targetUuid !== workflow.tokenUuid &&
       game.modules.get("rest-recovery")?.active &&
       foundry.utils.getProperty(workflow.item, "flags.rest-recovery.data.consumable") &&
       game.settings.get("rest-recovery", "enable-food-and-water")

@@ -2,7 +2,7 @@
 // Read First!!!!
 // Marks a target by an "Unwavering Mark", it handles the effect of attacks made by a marked targets
 // and the special attack that a marked target can trigger from the marker.
-// v3.8.5
+// v3.8.6
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE: [off][each]
@@ -313,7 +313,7 @@ async function handlePostActiveEffectsByMarkedTarget(macroData, workflow, curren
   MidiQOL.addUndoChatMessage(
     await ChatMessage.create({
       user: player?.id,
-      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
       content: message,
       speaker: ChatMessage.getSpeaker({ actor: markerTokenActor, token: markerTokenDoc }),
       whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),

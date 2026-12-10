@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Read First!!!!
 // Marks a target for "Channel Divinity: Vow of Enmity", and gives advantage on attacks against it.
-// v3.6.0
+// v3.6.1
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE [off]
@@ -106,7 +106,7 @@ export async function channelDivinityVowOfEnmity({
 
     // Add chat message saying it is possible to transfer vow
     const sourceActor = sourceItem.actor;
-    const message = await TextEditor.enrichHTML(
+    const message = await foundry.applications.ux.TextEditor.enrichHTML(
       `<p><strong>${sourceItem.name}</strong> - You can use [[/item ${sourceItem.id} activity=${transferVow.id}]].</p>`,
       {
         relativeTo: sourceActor,
@@ -114,7 +114,7 @@ export async function channelDivinityVowOfEnmity({
       },
     );
     await ChatMessage.create({
-      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
       content: message,
       speaker: ChatMessage.getSpeaker({ actor: sourceActor, token: MidiQOL.getTokenForActor(sourceActor)?.document }),
       whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),

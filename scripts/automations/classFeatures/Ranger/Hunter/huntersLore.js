@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Ranger - Hunter - Hunter's Lore
 // Reveals the strength and weaknesses of a creature marked by Hunter's Mark.
-// v1.0.0
+// v1.0.1
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -119,7 +119,7 @@ async function handleOnUsePostActiveEffects(actor, token, workflow) {
 
   // Add chat message saying it is possible to transfer vow
   await ChatMessage.create({
-    type: CONST.CHAT_MESSAGE_STYLES.OTHER,
+    style: CONST.CHAT_MESSAGE_STYLES.OTHER,
     content: infoMsg,
     speaker: ChatMessage.getSpeaker({ actor, token }),
     whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),

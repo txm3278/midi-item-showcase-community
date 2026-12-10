@@ -442,6 +442,13 @@ export const automationConfig: AutomationConfig = {
         version: "2.0.1",
         authors: ["Moto Moto"],
       },
+      "Magical Berries": {
+        name: "Magical Berries",
+        identifier: "magical-berries",
+        type: "Item",
+        version: "1.0.0",
+        authors: ["Elwin"],
+      },
       "Moon-Touched Greatsword": {
         name: "Moon-Touched Greatsword",
         identifier: "moon-touched-greatsword",

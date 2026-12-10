@@ -3,7 +3,7 @@
 // Adds a third party reaction active effect, that effect will trigger a reaction by the Bard
 // when an ally or himself forces a creature to roll a saving throw. When doing so, the saving
 // throw ability is changed to Charisma and if the target fails its save it takes extra damage.
-// v2.4.0
+// v2.4.1
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE, macro [off]
@@ -92,7 +92,7 @@ export async function sorrowfulFate({ speaker, actor, token, character, item, ar
     const player = MidiQOL.playerForActor(actor);
     const tokenName = (MidiQOL.configSettings().useTokenNames ? token.name : actor.name) ?? "<unknown>";
     await ChatMessage.create({
-      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
       content: `${tokenName} is magically compelled to utter darkly poetic final words before succumbing from their injuries`,
       speaker: { user: game.users.activeGM },
       whisper: player ? [player.id] : [],
@@ -117,7 +117,7 @@ async function handleOnUsePreActiveEffects(workflow) {
     const tokenName =
       (MidiQOL.configSettings().useTokenNames ? targetToken.name : targetToken.actor?.name) ?? "<unknown>";
     await ChatMessage.create({
-      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
       content: `${tokenName} is magically compelled to utter darkly poetic final words before succumbing from their injuries`,
       speaker: { user: game.users.activeGM },
       whisper: player ? [player.id] : [],
@@ -202,9 +202,10 @@ function handleTargetOnUseIsPreCheckSavePost(workflow, sourceItem, target, third
       return;
     }
 
+    // TODO revise after MidiQOL 14.9+
     const usage = {
       midiOptions: {
-        targetUuids: [target.document.uuid],
+        targetUuids: [target.uuid ?? target.document?.uuid],
         configureDialog: false,
         workflowOptions: { fastForwardDamage: true, targetConfirmation: "none" },
       },

@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Author: Elwin#1410
 // Gives Dwarven like traits to the owner and evaluates each day art dawn if the wearer grows a beard.
-// v1.0.0
+// v1.0.1
 // Dependencies:
 //  - DAE [on],[init]
 //  - MidiQOL "on use" item macro, [postActiveEffects]
@@ -192,7 +192,7 @@ async function onUpdateWorldTime(sourceItem, debug, worldTime, deltaTime, option
     await updateImages(actor, tokens, sourceItem, beardGrowth + beardGrowthIncrease);
     const message = BEARD_GROWTH_MSG;
     await ChatMessage.implementation.create({
-      type: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
       content: message,
       speaker: ChatMessage.getSpeaker({ actor, token: tokens[0] }),
       whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),
