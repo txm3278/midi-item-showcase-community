@@ -2,7 +2,7 @@
 // Read First!!!!
 // World Scripter Macro.
 // Mix of helper functions for macros.
-// v3.6.2
+// v3.6.3
 // Dependencies:
 //  - MidiQOL
 //
@@ -150,7 +150,7 @@
 **/
 
 export function runElwinsHelpers() {
-  const VERSION = "3.6.2";
+  const VERSION = "3.6.3";
   const MACRO_NAME = "elwin-helpers";
   const WORLD_MODULE_ID = "world";
   const MISC_MODULE_ID = "midi-item-showcase-community";
@@ -1720,9 +1720,13 @@ export function runElwinsHelpers() {
       range.value = reactionData.range;
       const defaultUnits = getDefaultLengthUnits();
       const units = reactionData.rangeUnits ?? defaultUnits;
+      const dnd61 = foundry.utils.isNewerVersion(game.system.version, "6.1");
       range.value =
         range.value !== undefined
-          ? dnd5e.utils.convertLength(range.value, units, canvas.grid.units, { strict: false })
+          ? dnd61
+            ? dnd5e.utils.convertLength(range.value, units, { to: canvas.grid.units, legacy: false, strict: false })
+                ?.value
+            : dnd5e.utils.convertLength(range.value, units, canvas.grid.units, { strict: false })
           : undefined;
 
       range.wallsBlock = reactionData.wallsBlock;
@@ -1750,7 +1754,10 @@ export function runElwinsHelpers() {
     const defaultUnits = getDefaultLengthUnits();
     const rangeUnits = activity.range.units ?? defaultUnits;
     if (range) {
-      return dnd5e.utils.convertLength(range, rangeUnits, canvas.grid.units, { strict: false });
+      const dnd61 = foundry.utils.isNewerVersion(game.system.version, "6.1");
+      return dnd61
+        ? dnd5e.utils.convertLength(range, rangeUnits, { to: canvas.grid.units, legacy: false, strict: false })?.value
+        : dnd5e.utils.convertLength(range, rangeUnits, canvas.grid.units, { strict: false });
     }
     return range;
   }
@@ -2347,13 +2354,22 @@ export function runElwinsHelpers() {
       : MidiQOL.computeDistance(source, target, { wallsBlock: true });
     // Note: reach on activities is set from melee weapon item range if not overriden.
     const defaultUnits = getDefaultLengthUnits();
-    const defaultReach = dnd5e.utils.convertLength(5, "ft", gridUnits, { strict: false });
+    const dnd61 = foundry.utils.isNewerVersion(game.system.version, "6.1");
+    const defaultReach = dnd61
+      ? dnd5e.utils.convertLength(5, "ft", { to: gridUnits, legacy: false, strict: false })?.value
+      : dnd5e.utils.convertLength(5, "ft", gridUnits, { strict: false });
     const activityRange = {
       reach: activity.range?.reach ?? activity.item?.system.range?.reach,
       units: activity.range?.units ?? defaultUnits,
     };
     const meleeDistance = activityRange.reach
-      ? dnd5e.utils.convertLength(activityRange.reach, activityRange.units, gridUnits, { strict: false })
+      ? dnd61
+        ? dnd5e.utils.convertLength(activityRange.reach, activityRange.units, {
+            to: gridUnits,
+            legacy: false,
+            strict: false,
+          })?.value
+        : dnd5e.utils.convertLength(activityRange.reach, activityRange.units, gridUnits, { strict: false })
       : defaultReach;
     return distance >= 0 && distance <= meleeDistance;
   }
@@ -2444,13 +2460,22 @@ export function runElwinsHelpers() {
     // Note: reach on activities is set from melee weapon item range if not overriden.
     const gridUnits = canvas.grid.units;
     const defaultUnits = getDefaultLengthUnits();
-    const defaultReach = dnd5e.utils.convertLength(5, "ft", gridUnits, { strict: false });
+    const dnd61 = foundry.utils.isNewerVersion(game.system.version, "6.1");
+    const defaultReach = dnd61
+      ? dnd5e.utils.convertLength(5, "ft", { to: gridUnits, legacy: false, strict: false })?.value
+      : dnd5e.utils.convertLength(5, "ft", gridUnits, { strict: false });
     const activityRange = {
       reach: activity.range?.reach ?? activity.item?.system.range?.reach,
       units: activity.range?.units ?? defaultUnits,
     };
     const meleeDistance = activityRange.reach
-      ? dnd5e.utils.convertLength(activityRange.reach, activityRange.units, gridUnits, { strict: false })
+      ? dnd61
+        ? dnd5e.utils.convertLength(activityRange.reach, activityRange.units, {
+            to: gridUnits,
+            legacy: false,
+            strict: false,
+          })?.value
+        : dnd5e.utils.convertLength(activityRange.reach, activityRange.units, gridUnits, { strict: false })
       : defaultReach;
     return distance > meleeDistance;
   }
@@ -5071,11 +5096,6 @@ export function runElwinsHelpers() {
       return false;
     }
 
-    if (activity.type === "cast" && activity.cachedSpell) {
-      const spell = activity.cachedSpell;
-      // Get the first usable activity - this is what spell.use() will use
-      const spellActivity = spell.system?.activities?.filter((a) => a.canUse)?.[0];
-    }
     // A forward (dnd5e's free casting of a granted spell) is checked as the activity it forwards to
     const forwarded = activity.type === "forward" ? item.system.activities.get(activity.activity?.id) : undefined;
     if (activity.type === "forward" && !forwarded) {

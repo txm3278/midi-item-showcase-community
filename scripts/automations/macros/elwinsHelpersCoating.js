@@ -2,7 +2,7 @@
 // Read First!!!!
 // World Scripter Macro.
 // Coating item helper functions for macros.
-// v2.1.9
+// v2.1.10
 // Dependencies:
 //  - ElwinHelpers
 //  - MidiQOL
@@ -84,7 +84,7 @@
 // ###################################################################################################
 
 export function runElwinsHelpersCoating() {
-  const VERSION = "2.1.9";
+  const VERSION = "2.1.10";
   const MACRO_NAME = "elwin-helpers-coating";
   const MODULE_ID = "midi-item-showcase-community";
   const WORLD_MODULE_ID = "world";
@@ -255,7 +255,7 @@ export function runElwinsHelpersCoating() {
     if (!appliedCoating) {
       return;
     }
-    const enchantmentData = validateEnchantment(workflow, rolledItem);
+    const enchantmentData = await validateEnchantment(workflow, rolledItem);
     if (!enchantmentData) {
       return;
     }
@@ -422,9 +422,9 @@ export function runElwinsHelpersCoating() {
    *
    * @param {MidiQOL.Workflow} - The MidiQOL current workflow.
    * @param {Item5e} coatingItem - The item used to apply a coating to another item.
-   * @returns {object|undefined} The enchantment profile if valid, undefined otherwise.
+   * @returns Promise<{object|undefined}> The enchantment profile if valid, undefined otherwise.
    */
-  function validateEnchantment(workflow, coatingItem) {
+  async function validateEnchantment(workflow, coatingItem) {
     const applyCoatingActivity = workflow.activity;
     const enchantmentProfiles = applyCoatingActivity.availableEnchantments;
     if (!enchantmentProfiles?.length || enchantmentProfiles?.length > 1) {
@@ -434,7 +434,8 @@ export function runElwinsHelpersCoating() {
       return undefined;
     }
     const enchantmentProfile = elwinHelpers.getAutomatedEnchantmentSelectedProfile(workflow);
-    if (!enchantmentProfile?.effect) {
+    const effect = (await enchantmentProfile?.getEffect?.()) ?? enchantmentProfile?.effect;
+    if (!effect) {
       console.error(
         `${MACRO_NAME} | The ${applyCoatingActivity.name} activity enchantment profile must have one enchantment effect.`,
       );
@@ -564,6 +565,7 @@ export function runElwinsHelpersCoating() {
         coatingEffectActivity &&
         workflow.activity?.uuid !== coatingEffectActivity.uuid &&
         workflow.otherActivity?.uuid !== coatingEffectActivity.uuid &&
+        workflow.otherActivityOrAmmunition?.uuid !== coatingEffectActivity.uuid &&
         (coatingEffectActivity.save || coatingEffectActivity.effects?.length)
       ) {
         if (coatingEffectActivity.useCondition) {

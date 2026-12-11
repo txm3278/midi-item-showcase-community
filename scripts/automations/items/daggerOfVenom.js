@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Read First!!!!
 // Allows to cover the blade with poison and applies the poison effect on a hit.
-// v2.3.2
+// v2.3.3
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -61,18 +61,18 @@ export async function daggerOfVenom({ speaker, actor, token, character, item, ar
 /**
  * Handles the configuration of the poison effect on the item and the application of the poison effect when the dagger hits.
  *
- * @param {MidiQOL.Workflow} currentWorkflow - The MidiQOL current workflow.
+ * @param {MidiQOL.Workflow} workflow - The MidiQOL current workflow.
  * @param {Item} sourceItem - The Dagger of Venom item.
  */
-async function handleOnUsePostActiveEffects(currentWorkflow, sourceItem) {
-  if (currentWorkflow.activity?.identifier === "coat-blade-with-poison") {
+async function handleOnUsePostActiveEffects(workflow, sourceItem) {
+  if (workflow.activity?.identifier === "coat-blade-with-poison") {
     // Add message about coating
     const infoMsg = `Poison covers the blade.`;
     await elwinHelpers.insertTextIntoMidiItemCard("beforeButtons", workflow, infoMsg);
-  } else if (currentWorkflow.activity.identifier === "attack") {
-    if (!currentWorkflow.hitTargets?.size || currentWorkflow.aborted) {
+  } else if (workflow.activity.identifier === "attack") {
+    if (!workflow.hitTargets?.size || workflow.aborted) {
       if (debug) {
-        console.warn(`${DEFAULT_ITEM_NAME} | No target hit or workflow was aborted.`, currentWorkflow);
+        console.warn(`${DEFAULT_ITEM_NAME} | No target hit or workflow was aborted.`, workflow);
       }
       return;
     }
