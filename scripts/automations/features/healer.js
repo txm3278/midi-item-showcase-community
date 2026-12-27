@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Read First!!!!
 // Handles the extra healing effect when a creature is stabilized by the owner and allows to heal using a Healer's Kit.
-// v1.1.0
+// v1.1.1
 // Author: Elwin#1410 based on MotoMoto version
 // Dependencies:
 //  - DAE
@@ -75,7 +75,7 @@ export async function healer({ speaker, actor, token, character, item, args, sco
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
  * @param {Item5e} sourceItem - The Healer feat.
  * @param {boolean} debug - Flag to indicate debug mode.
- * @returns {Promise<void>}
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
 async function handleOnUseHealersKitPostRollFinished(workflow, sourceItem, debug) {
   if (workflow.aborted) {
@@ -86,7 +86,6 @@ async function handleOnUseHealersKitPostRollFinished(workflow, sourceItem, debug
     // No hit targets or more than one, the healer's extra effects are not applied.
     return;
   }
-  const target = workflow.hitTargets.first();
   const activity = sourceItem.system.activities.find((a) => a.identifier === "stabilize");
   if (!activity) {
     if (debug) {
@@ -94,9 +93,12 @@ async function handleOnUseHealersKitPostRollFinished(workflow, sourceItem, debug
     }
     return;
   }
+  const target = workflow.hitTargets.first();
+  // TODO revise when MidiQOL 14.9+
+  const targetUuid = target.uuid ?? target.document.uuid;
   const config = {
     midiOptions: {
-      targetUuids: [target.document.uuid],
+      targetUuids: [targetUuid],
       workflowOptions: { autoRollDamage: "always" },
     },
   };

@@ -76,7 +76,10 @@
           {
             "_id": "IcGaEbrOONUEKiQG",
             "uuid": null,
-            "level": {}
+            "level": {
+              "min": null,
+              "max": null
+            }
           }
         ],
         "range": {
@@ -132,7 +135,7 @@
           "confirmTargets": "default",
           "autoTargetType": "any",
           "autoTargetAction": "default",
-          "automationOnly": false,
+          "automationOnly": true,
           "displayActivityName": false,
           "rollMode": "default",
           "chooseEffects": false,
@@ -176,15 +179,19 @@
           "rollAs": "target"
         },
         "otherActivityId": "none",
-        "img": null,
-        "behaviors": [],
-        "flags": {},
+        "img": "",
         "visibility": {
-          "level": {},
+          "level": {
+            "min": null,
+            "max": null
+          },
+          "identifier": "",
           "requireAttunement": false,
           "requireIdentification": false,
           "requireMagic": false
         },
+        "behaviors": [],
+        "flags": {},
         "regionBehavior": {
           "enabled": false,
           "dispositionFilter": -1,
@@ -247,7 +254,6 @@
           "selfTargetAlways": false,
           "dontApply": false,
           "stackable": "noneName",
-          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "none",
           "specialDuration": []
@@ -276,7 +282,7 @@
         "changes": [
           {
             "key": "flags.midi-qol.onUseMacroName",
-            "value": "ItemMacro,tpr.isHit|canSee=true;post=true",
+            "value": "function.MISC.macros.features.giftOfTheMetallicDragon,tpr.isHit|canSee=true;post=true",
             "priority": 20,
             "type": "custom",
             "phase": "initial",
@@ -285,6 +291,13 @@
             "replacement": ""
           }
         ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
         "conditions": "{}",
         "magical": false,
         "rider": {
@@ -321,7 +334,6 @@
           "selfTargetAlways": false,
           "dontApply": false,
           "stackable": "noneName",
-          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "none",
           "specialDuration": [
@@ -368,6 +380,13 @@
             "replacement": "origin"
           }
         ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
         "conditions": "{}",
         "magical": false,
         "rider": {
@@ -412,7 +431,7 @@
       "reactionCondition": "",
       "otherCondition": "",
       "effectCondition": "",
-      "onUseMacroName": "[preTargeting]ItemMacro",
+      "onUseMacroName": "",
       "rollAttackPerTarget": "never",
       "AoETargetType": "any",
       "AoETargetTypeIncludeSelf": true,
@@ -426,37 +445,8 @@
         }
       }
     },
-    "dae": {
-      "macro": {
-        "name": "Gift of he Metallic Dragon",
-        "img": "icons/creatures/reptiles/dragon-winged-blue.webp",
-        "type": "script",
-        "scope": "global",
-        "command": "\nconst params = {speaker, actor, token, character, item, args, scope};\nif (typeof args[0] !== \"string\") {\n  params.workflow = workflow;\n  params.options = options;\n}\nreturn await MISC.macros.features.giftOfTheMetallicDragon(params);\n",
-        "author": "9QqTZMFq1dhCIYAR",
-        "ownership": {
-          "default": 3
-        },
-        "_id": null,
-        "folder": null,
-        "sort": 0,
-        "flags": {},
-        "_stats": {
-          "systemId": null,
-          "systemVersion": null,
-          "coreVersion": null,
-          "createdTime": null,
-          "modifiedTime": null,
-          "lastModifiedBy": null
-        }
-      }
-    },
-    "dnd5e": {
-      "riders": {
-        "activity": [],
-        "effect": []
-      }
-    },
+    "dae": {},
+    "dnd5e": {},
     "tidy5e-sheet": {
       "section": "",
       "actionSection": ""

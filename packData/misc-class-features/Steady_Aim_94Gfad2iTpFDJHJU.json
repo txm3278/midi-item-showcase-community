@@ -83,7 +83,7 @@
           },
           "affects": {
             "count": "",
-            "type": "",
+            "type": "self",
             "choice": false,
             "special": ""
           },
@@ -229,7 +229,6 @@
           "selfTarget": false,
           "selfTargetAlways": true,
           "dontApply": false,
-          "showIcon": false,
           "enableCondition": "",
           "disableCondition": ""
         },
@@ -306,7 +305,6 @@
           "selfTarget": false,
           "selfTargetAlways": true,
           "dontApply": false,
-          "showIcon": false,
           "enableCondition": "",
           "disableCondition": "",
           "expiryMode": "default"

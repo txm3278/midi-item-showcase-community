@@ -11,7 +11,11 @@
     },
     "source": {
       "revision": 1,
-      "rules": "2014"
+      "rules": "2014",
+      "book": "MM",
+      "page": "",
+      "custom": "",
+      "license": ""
     },
     "cover": null,
     "crewed": false,
@@ -415,7 +419,6 @@
           "selfTargetAlways": false,
           "dontApply": false,
           "stackable": "noneName",
-          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "none",
           "specialDuration": [],
@@ -452,7 +455,7 @@
         "changes": [
           {
             "key": "flags.midi-qol.onUseMacroName",
-            "value": "ItemMacro,preTargetDamageApplication",
+            "value": "function.MISC.macros.monsters.lich.negativeEnergyTether,preTargetDamageApplication",
             "priority": 20,
             "type": "custom",
             "phase": "initial",
@@ -461,8 +464,8 @@
             "replacement": ""
           },
           {
-            "key": "macro.itemMacro",
-            "value": "",
+            "key": "macro.execute",
+            "value": "function.MISC.macros.monsters.lich.negativeEnergyTether",
             "priority": 20,
             "type": "custom",
             "phase": "initial",
@@ -471,6 +474,13 @@
             "replacement": ""
           }
         ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
         "rider": {
           "statuses": []
         },
@@ -504,7 +514,6 @@
           "selfTargetAlways": false,
           "dontApply": false,
           "stackable": "noneName",
-          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "none",
           "specialDuration": []
@@ -579,7 +588,7 @@
       "rollAttackPerTarget": "default",
       "itemCondition": "",
       "effectCondition": "",
-      "onUseMacroName": "[postActiveEffects]ItemMacro",
+      "onUseMacroName": "[postActiveEffects]function.MISC.macros.monsters.lich.negativeEnergyTether",
       "AoETargetType": "any",
       "autoTarget": "default",
       "removeAttackDamageButtons": "default",
@@ -593,37 +602,8 @@
         }
       }
     },
-    "dae": {
-      "macro": {
-        "name": "Negative Energy Tether",
-        "img": "icons/magic/death/skull-energy-light-purple.webp",
-        "type": "script",
-        "scope": "global",
-        "command": "\nconst params = {speaker, actor, token, character, item, args, scope};\nif (typeof args[0] !== \"string\") {\n  params.workflow = workflow;\n  params.options = options;\n}\nreturn await MISC.macros.monsters.lich.negativeEnergyTether(params);\n",
-        "author": "9QqTZMFq1dhCIYAR",
-        "ownership": {
-          "default": 3
-        },
-        "_id": null,
-        "folder": null,
-        "sort": 0,
-        "flags": {},
-        "_stats": {
-          "systemId": null,
-          "systemVersion": null,
-          "coreVersion": null,
-          "createdTime": null,
-          "modifiedTime": null,
-          "lastModifiedBy": null
-        }
-      }
-    },
-    "dnd5e": {
-      "riders": {
-        "activity": [],
-        "effect": []
-      }
-    },
+    "dae": {},
+    "dnd5e": {},
     "tidy5e-sheet": {
       "section": "",
       "actionSection": ""

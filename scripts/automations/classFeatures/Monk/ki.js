@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Monk - Ki, handles making multiple Unarmed Strike when using Flurry of Blows, and adds the
 // appropriate effects for Patient Defense and Step of the Winds.
-// v1.3.1
+// v1.3.2
 // Author: Elwin#1410, based on CPR's Monk's Focus automation.
 // Dependencies:
 //  - DAE
@@ -128,6 +128,7 @@ async function handleOnUseFlurryOfBlowsPostActiveEffects(actor, workflow, source
       }
       attackedTargets.push(...attackWorkflow.targets);
       if (attackWorkflow.targets?.first()) {
+        // TODO patch for MidiQOL 14.9+
         canvas.tokens?.setTargets([attackWorkflow.targets?.first().id]);
       }
       attacks--;
@@ -139,6 +140,7 @@ async function handleOnUseFlurryOfBlowsPostActiveEffects(actor, workflow, source
       }
     } while (attacks);
 
+    // TODO patch for MidiQOL 14.9+ (attackedTargets may contain TokenDocument)
     // Get special macro for conditional Flurry of Blows attacks from other features
     const conditionalMacros = workflow.onUseMacros?.getMacros("flurryOfBlowsConditionalExtraAttacks");
     const conditionalMacroNames = !conditionalMacros?.length ? [] : conditionalMacros.split(",").map((s) => s.trim());
@@ -177,8 +179,8 @@ async function handleOnUseFlurryOfBlowsPostActiveEffects(actor, workflow, source
 /**
  * Uses the specifed item, setting the targets to the ones specified and forces autoRollAttacks.
  *
- * @param {Item5e} item - The item to use.
- * @param {Token[]} excludeTargets - Array of tokens to be excluded from the targets.
+ * @param {Item} item - The item to use.
+ * @param {Token|TokenDocument[]} excludeTargets - Array of tokens or token documents to be excluded from the targets.
  * @returns {Promise<MidiQOL.Workflow>} The resulting midi workflow.
  */
 async function itemUse(item, excludeTargets = []) {
@@ -187,7 +189,7 @@ async function itemUse(item, excludeTargets = []) {
       workflowOptions: {
         targetConfirmation: "always",
         autoRollAttack: true,
-        excludeTargets: (excludeTargets ?? []).map((t) => t.document.uuid),
+        excludeTargets: (excludeTargets ?? []).map((t) => t.uuid ?? t.document.uuid),
       },
     },
   };

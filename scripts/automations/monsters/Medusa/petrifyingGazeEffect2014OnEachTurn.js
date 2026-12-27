@@ -2,7 +2,7 @@
 // Author: Elwin#1410
 // Read First!!!!
 // Triggers at the start of each creature's turn to ask if they avert their eyes or they will need to resist the Petrifying Gaze.
-// v1.2.1
+// v1.2.2
 // Dependencies:
 //  - DAE
 //  - Times up (if Foundry version < v14)
@@ -21,6 +21,46 @@
 //    Calls the 'Petrifiying Gaze: Resist Effect' activity with the current actor as the target.
 // ###################################################################################################
 
+// Default name of the feature
+const DEFAULT_ITEM_NAME = "Petrifying Gaze - EM";
+
+/**
+ * Validates if the required dependencies are met.
+ *
+ * @returns {boolean} True if the requirements are met, false otherwise.
+ */
+function checkDependencies() {
+  const dependencies = ["dae", "midi-qol"];
+  if (game.release.generation < 14) {
+    dependencies.push("times-up");
+  }
+  if (!requirementsSatisfied(DEFAULT_ITEM_NAME, dependencies)) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * If the requirements are met, returns true, false otherwise.
+ *
+ * @param {string} name - The name of the item for which to check the dependencies.
+ * @param {string[]} dependencies - The array of module ids which are required.
+ *
+ * @returns {boolean} true if the requirements are met, false otherwise.
+ */
+function requirementsSatisfied(name, dependencies) {
+  let missingDep = false;
+  dependencies.forEach((dep) => {
+    if (!game.modules.get(dep)?.active) {
+      const errorMsg = `${name} | ${dep} must be installed and active.`;
+      ui.notifications.error(errorMsg);
+      console.warn(errorMsg);
+      missingDep = true;
+    }
+  });
+  return !missingDep;
+}
+
 export async function petrifyingGazeEffect2014OnEachTurn(
   token,
   character,
@@ -31,38 +71,11 @@ export async function petrifyingGazeEffect2014OnEachTurn(
   effect,
   item,
 ) {
-  // Default name of the feature
-  const DEFAULT_ITEM_NAME = "Petrifying Gaze - EM";
-  const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
-
-  const dependencies = ["dae", "midi-qol", "effectmacro"];
-  if (game.release.generation < 14) {
-    dependencies.push("times-up");
-  }
-  if (!requirementsSatisfied(DEFAULT_ITEM_NAME, dependencies)) {
+  if (!checkDependencies()) {
     return;
   }
 
-  /**
-   * If the requirements are met, returns true, false otherwise.
-   *
-   * @param {string} name - The name of the item for which to check the dependencies.
-   * @param {string[]} dependencies - The array of module ids which are required.
-   *
-   * @returns {boolean} true if the requirements are met, false otherwise.
-   */
-  function requirementsSatisfied(name, dependencies) {
-    let missingDep = false;
-    dependencies.forEach((dep) => {
-      if (!game.modules.get(dep)?.active) {
-        const errorMsg = `${name} | ${dep} must be installed and active.`;
-        ui.notifications.error(errorMsg);
-        console.warn(errorMsg);
-        missingDep = true;
-      }
-    });
-    return !missingDep;
-  }
+  const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
 
   if (debug) {
     console.warn(DEFAULT_ITEM_NAME, arguments);

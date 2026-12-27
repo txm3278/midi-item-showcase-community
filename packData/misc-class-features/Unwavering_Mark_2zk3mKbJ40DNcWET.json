@@ -69,7 +69,7 @@
         },
         "effects": [],
         "range": {
-          "value": "5",
+          "value": "",
           "units": "self",
           "special": "",
           "override": false
@@ -295,7 +295,6 @@
           "macroRepeat": "endEveryTurn",
           "specialDuration": [],
           "dontApply": false,
-          "showIcon": false,
           "disableIncapacitated": true,
           "disableCondition": ""
         },

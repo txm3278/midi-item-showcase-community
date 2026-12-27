@@ -207,7 +207,7 @@
           "prompt": true,
           "affects": {
             "count": "",
-            "type": "",
+            "type": "self",
             "choice": false,
             "special": ""
           },
@@ -496,7 +496,7 @@
           "prompt": true,
           "affects": {
             "count": "",
-            "type": "",
+            "type": "self",
             "choice": false,
             "special": ""
           },

@@ -63,12 +63,14 @@
           ]
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -80,7 +82,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -157,7 +160,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -168,7 +176,33 @@
         },
         "otherActivityId": "none",
         "otherActivityAsParentType": true,
-        "img": "icons/skills/melee/unarmed-punch-fist-yellow-red.webp"
+        "img": "icons/skills/melee/unarmed-punch-fist-yellow-red.webp",
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "7xj7b6e8tDznDSrE": {
         "type": "utility",
@@ -195,12 +229,14 @@
           ]
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
@@ -208,14 +244,16 @@
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           },
           {
             "_id": "0bBBI0qoPzsCTVxO",
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           }
         ],
         "range": {
@@ -227,12 +265,13 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
             "count": "",
-            "type": "",
+            "type": "self",
             "special": ""
           },
           "override": false,
@@ -305,7 +344,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -315,7 +359,33 @@
           "postRemoveConditionText": ""
         },
         "otherActivityId": "none",
-        "otherActivityAsParentType": true
+        "otherActivityAsParentType": true,
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "EFzidO6yAapw8d60": {
         "type": "utility",
@@ -334,13 +404,15 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
           "override": false,
-          "value": ""
+          "value": "",
+          "expiry": null
         },
         "effects": [
           {
@@ -348,7 +420,8 @@
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           }
         ],
         "range": {
@@ -360,12 +433,13 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
             "count": "",
-            "type": "",
+            "type": "self",
             "special": ""
           },
           "override": false,
@@ -439,7 +513,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -449,7 +528,33 @@
           "postRemoveConditionText": ""
         },
         "otherActivityId": "none",
-        "otherActivityAsParentType": true
+        "otherActivityAsParentType": true,
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "0MuRZ0Ur95xQTKFq": {
         "type": "utility",
@@ -469,12 +574,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
@@ -482,7 +589,8 @@
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           }
         ],
         "range": {
@@ -494,7 +602,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -572,7 +681,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -582,7 +696,33 @@
           "postRemoveConditionText": ""
         },
         "otherActivityId": "none",
-        "otherActivityAsParentType": true
+        "otherActivityAsParentType": true,
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "uJFtNTR26VxcW6R9": {
         "type": "utility",
@@ -608,12 +748,14 @@
           ]
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
@@ -621,14 +763,16 @@
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           },
           {
             "_id": "fvoo9yJwn5cBX2u2",
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           }
         ],
         "range": {
@@ -640,7 +784,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -718,7 +863,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -729,35 +879,79 @@
         },
         "otherActivityId": "none",
         "otherActivityAsParentType": true,
-        "_id": "uJFtNTR26VxcW6R9"
+        "_id": "uJFtNTR26VxcW6R9",
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       }
     },
     "enchant": {},
     "identifier": "monks-focus",
-    "advancement": [],
+    "advancement": {},
     "crewed": false
   },
   "effects": [
     {
       "name": "Disengaged",
-      "changes": [
-        {
-          "key": "flags.gambits-premades.oaImmunity",
-          "mode": 5,
-          "value": "1",
-          "priority": 20
-        }
-      ],
       "transfer": false,
       "img": "icons/skills/movement/feet-winged-boots-blue.webp",
       "_id": "XMY2wWpNo6eGXyBb",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.gambits-premades.oaImmunity",
+            "value": 1,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "LWlSScKOLst1QRO2",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "turnEnd"
+        "expiry": "turnEnd",
+        "expired": false
       },
       "description": "",
       "origin": null,
@@ -793,9 +987,7 @@
           "wallsBlock": "system"
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          },
+          "riders": {},
           "dependents": []
         },
         "core": {
@@ -803,34 +995,59 @@
         }
       },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!B2EdaSlKj1TBQ8bU.XMY2wWpNo6eGXyBb"
     },
     {
       "name": "Dodge",
-      "changes": [
-        {
-          "key": "flags.midi-qol.grants.disadvantage.attack.all",
-          "mode": 0,
-          "value": "1",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.advantage.save.dex",
-          "mode": 0,
-          "value": "1",
-          "priority": 20
-        }
-      ],
       "transfer": false,
       "img": "icons/equipment/shield/buckler-wooden-boss-lightning.webp",
       "_id": "0bBBI0qoPzsCTVxO",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.grants.disadvantage.attack.all",
+            "value": 1,
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "HtOf4kPzFDMOIOoU",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.advantage.save.dex",
+            "value": 1,
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "LNs0qNzlcL9hvwl9",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "sourceStart"
+        "expiry": "sourceStart",
+        "expired": false
       },
       "description": "",
       "origin": null,
@@ -849,7 +1066,9 @@
           "stackable": "noneNameOnly",
           "durationExpression": "",
           "macroRepeat": "none",
-          "specialDuration": []
+          "specialDuration": [],
+          "applicationMode": "default",
+          "expiryMode": "default"
         },
         "ActiveAuras": {
           "isAura": false,
@@ -868,35 +1087,34 @@
           "wallsBlock": "system"
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
         }
       },
       "sort": 0,
+      "showIcon": 2,
+      "start": null,
+      "folder": null,
       "_key": "!items.effects!B2EdaSlKj1TBQ8bU.0bBBI0qoPzsCTVxO"
     },
     {
-      "changes": [],
       "transfer": false,
       "_id": "fvoo9yJwn5cBX2u2",
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "turnEnd"
+        "expiry": "turnEnd",
+        "expired": false
       },
       "origin": null,
       "tint": "#ffffff",
       "flags": {
         "dnd5e": {
           "dependents": [],
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "enableCondition": "",
@@ -919,8 +1137,25 @@
       "statuses": [],
       "img": "icons/skills/movement/figure-running-gray.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!B2EdaSlKj1TBQ8bU.fvoo9yJwn5cBX2u2"
     }
   ],
@@ -928,10 +1163,7 @@
     "dnd5e": {
       "sourceId": "Compendium.dnd5e.classes24.Item.phbmnkMonksFocus",
       "advancementOrigin": "ZKfK1Y5I79VK4U7P.mrRoW8wNhjYbeqH1",
-      "advancementRoot": "ZKfK1Y5I79VK4U7P.mrRoW8wNhjYbeqH1",
-      "riders": {
-        "activity": []
-      }
+      "advancementRoot": "ZKfK1Y5I79VK4U7P.mrRoW8wNhjYbeqH1"
     },
     "midi-qol": {
       "onUseMacroName": "[postRollFinished]function.MISC.macros.classFeatures.monksFocus"

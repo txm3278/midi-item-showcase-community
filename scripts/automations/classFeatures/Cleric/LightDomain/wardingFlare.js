@@ -3,7 +3,7 @@
 // Read First!!!!
 // Adds a third party reaction active effect, that effect will trigger a reaction by the Cleric
 // when a creature within range attacks to allow him to add disadvantage on the attack to hit.
-// v3.4.0
+// v3.4.1
 // Dependencies:
 //  - DAE [on]
 //  - MidiQOL "on use" actor macro [tpr.isPreAttacked]
@@ -117,7 +117,9 @@ async function handleTargetOnUseIsPreAttackedPost(workflow, sourceItem, thirdPar
       console.warn(`${DEFAULT_ITEM_NAME} | No active player or GM for actor.`, sourceActor);
       return;
     }
-    const targetUuid = workflow.targets?.first()?.document?.uuid;
+    // TODO revise after MidiQOL 14.9+
+    const target = workflow.targets?.first();
+    const targetUuid = target?.uuid ?? target?.document.uuid;
     if (!targetUuid) {
       console.warn(`${DEFAULT_ITEM_NAME} | No valid target found.`, { targets: workflow.targets });
       return;
@@ -146,8 +148,8 @@ async function handleTargetOnUseIsPreAttackedPost(workflow, sourceItem, thirdPar
  * Handles the on effect of the Warding Flare (2024).
  * Updates the recovery to support Short Rest if the requirements are met.
  *
- * @param {Actor5e} sourceActor - The owner of the Warding Flare item.
- * @param {Item5e} sourceItem - The Warding Flare item.
+ * @param {Actor} sourceActor - The owner of the Warding Flare item.
+ * @param {Item} sourceItem - The Warding Flare item.
  * @param {boolean} debug - Flag to indicate debug mode.
  */
 async function handleOnEffect(sourceActor, sourceItem, debug) {

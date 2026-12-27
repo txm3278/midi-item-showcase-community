@@ -5,12 +5,12 @@
   "effects": [
     {
       "_id": "SJ2yTNipY0X9fnIp",
-      "changes": [],
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "turnEnd"
+        "expiry": "turnEnd",
+        "expired": false
       },
       "origin": null,
       "transfer": false,
@@ -52,19 +52,34 @@
           "statuses": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         }
       },
       "tint": "#ffffff",
       "name": "Marked by Planar Warrior",
       "img": "icons/magic/control/energy-stream-link-spiral-orange.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "description": "",
       "statuses": [],
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!BaIm78iBFt78A0Dl.SJ2yTNipY0X9fnIp"
     },
     {
@@ -74,26 +89,48 @@
       "transfer": false,
       "_id": "0uFee8DKQ1haPnEA",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.midi-item-showcase-community.planarWarrior.targetUuid",
-          "mode": 5,
-          "value": "",
-          "priority": 20
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-item-showcase-community.planarWarrior.targetUuid",
+            "value": "",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "3J3Uy9BQyWNe491w",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.classFeatures.planarWarrior,preDamageRollConfig",
+            "priority": 100,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "mgqjy1kc7v3NCPw3",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
         },
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.planarWarrior,preDamageRollConfig",
-          "priority": 100
-        }
-      ],
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "turnEnd"
+        "expiry": "turnEnd",
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -116,9 +153,7 @@
           ]
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -141,6 +176,9 @@
           "statuses": []
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!BaIm78iBFt78A0Dl.0uFee8DKQ1haPnEA"
     }
   ],
@@ -166,21 +204,25 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": "Mark creature"
+          "chatFlavor": "Mark creature",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "special": "",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
             "_id": "SJ2yTNipY0X9fnIp",
+            "uuid": null,
             "level": {}
           },
           {
             "_id": "0uFee8DKQ1haPnEA",
+            "uuid": null,
             "level": {}
           }
         ],
@@ -205,7 +247,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "override": false
         },
@@ -245,6 +288,9 @@
           "otherActivityCompatible": false,
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -257,13 +303,17 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
+        "img": null,
+        "behaviors": [],
         "flags": {},
         "visibility": {
           "level": {},
@@ -279,6 +329,31 @@
           "rollAs": "target",
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
+        },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
         },
         "otherActivityAsParentType": true
       }
@@ -301,7 +376,7 @@
       "rules": "2014",
       "revision": 1
     },
-    "advancement": [],
+    "advancement": {},
     "cover": null,
     "crewed": false,
     "enchant": {},

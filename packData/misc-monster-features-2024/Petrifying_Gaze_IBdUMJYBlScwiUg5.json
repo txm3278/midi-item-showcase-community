@@ -64,19 +64,22 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "concentration": false,
           "value": "",
           "units": "inst",
           "special": "",
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
             "_id": "cfQAKeHOy5igNokw",
             "onSave": false,
+            "uuid": null,
             "level": {}
           }
         ],
@@ -94,7 +97,8 @@
             "size": "30",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "affects": {
             "count": "",
@@ -124,7 +128,8 @@
           "dc": {
             "calculation": "",
             "formula": "13"
-          }
+          },
+          "visible": true
         },
         "sort": 0,
         "useConditionText": "",
@@ -160,17 +165,22 @@
           "ignoreFullCover": true,
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
           "forceDamageDialog": "default",
           "otherActivityAsParentType": true,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -182,12 +192,39 @@
         "otherActivityId": "none",
         "_id": "HIF2e92TYs1dQQ1r",
         "name": "Resist Effect",
+        "img": "",
+        "behaviors": [],
         "flags": {},
         "visibility": {
           "level": {},
           "requireAttunement": false,
           "requireIdentification": false,
           "requireMagic": false
+        },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
         },
         "otherActivityAsParentType": true,
         "friendlySave": "default"
@@ -210,17 +247,20 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
             "_id": "g9u5SvM2yIfi2VVM",
             "onSave": false,
+            "uuid": null,
             "level": {}
           }
         ],
@@ -233,7 +273,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -263,7 +304,8 @@
           "dc": {
             "calculation": "",
             "formula": "13"
-          }
+          },
+          "visible": true
         },
         "useConditionText": "",
         "useConditionReason": "",
@@ -298,17 +340,22 @@
           "ignoreFullCover": false,
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
           "forceDamageDialog": "default",
           "otherActivityAsParentType": true,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -319,6 +366,8 @@
         },
         "otherActivityId": "none",
         "name": "Resist Petrification",
+        "img": "",
+        "behaviors": [],
         "flags": {},
         "visibility": {
           "level": {},
@@ -326,30 +375,72 @@
           "requireIdentification": false,
           "requireMagic": false
         },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true,
         "friendlySave": "default"
       }
     },
     "identifier": "petrifying-gaze",
-    "advancement": [],
+    "advancement": {},
     "enchant": {}
   },
   "effects": [
     {
       "name": "Petrifying Gaze - Effect",
-      "changes": [
-        {
-          "key": "macro.itemMacro",
-          "mode": 0,
-          "value": "",
-          "priority": 20
-        }
-      ],
       "transfer": false,
       "img": "icons/magic/control/hypnosis-mesmerism-eye.webp",
       "_id": "cfQAKeHOy5igNokw",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "macro.execute",
+            "value": "function.MISC.macros.monsters.medusa.petrifyingGaze",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "Uhe58n3wqA2W3Iu1",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "rider": {
+          "statuses": []
+        },
+        "origin": {
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "item": null,
+          "message": null
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
@@ -402,12 +493,13 @@
           }
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          },
+          "riders": {},
           "dependents": []
         }
       },
+      "showIcon": 2,
+      "start": null,
+      "folder": null,
       "_key": "!items.effects!IBdUMJYBlScwiUg5.cfQAKeHOy5igNokw"
     },
     {
@@ -417,8 +509,23 @@
       "transfer": false,
       "_id": "g9u5SvM2yIfi2VVM",
       "type": "base",
-      "system": {},
-      "changes": [],
+      "system": {
+        "changes": [],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": [
+            "petrified"
+          ]
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
@@ -443,11 +550,7 @@
           "specialDuration": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": [
-              "petrified"
-            ]
-          },
+          "riders": {},
           "dependents": []
         },
         "core": {
@@ -471,6 +574,9 @@
           "statuses": []
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!IBdUMJYBlScwiUg5.g9u5SvM2yIfi2VVM"
     }
   ],
@@ -480,7 +586,7 @@
       "rollAttackPerTarget": "default",
       "itemCondition": "",
       "effectCondition": "",
-      "onUseMacroName": "[postActiveEffects]ItemMacro",
+      "onUseMacroName": "[postActiveEffects]function.MISC.macros.monsters.medusa.petrifyingGaze",
       "reactionCondition": "",
       "otherCondition": ""
     },
@@ -500,39 +606,9 @@
       "idv": false,
       "ida": false
     },
-    "dae": {
-      "macro": {
-        "name": "Petrifying Gaze",
-        "img": "icons/magic/control/hypnosis-mesmerism-eye.webp",
-        "type": "script",
-        "scope": "global",
-        "command": "\nconst params = {speaker, actor, token, character, item, args, scope};\nif (typeof args[0] !== \"string\") {\n  params.workflow = workflow;\n  params.options = options;\n}\nreturn await MISC.macros.monsters.medusa.petrifyingGaze(params);\n",
-        "author": "9QqTZMFq1dhCIYAR",
-        "ownership": {
-          "default": 3
-        },
-        "_id": null,
-        "folder": null,
-        "sort": 0,
-        "flags": {},
-        "_stats": {
-          "coreVersion": "12.331",
-          "systemId": "dnd5e",
-          "systemVersion": "4.3.6",
-          "createdTime": null,
-          "modifiedTime": null,
-          "lastModifiedBy": null,
-          "compendiumSource": null,
-          "duplicateSource": null
-        }
-      }
-    },
+    "dae": {},
     "dnd5e": {
-      "dependents": [],
-      "riders": {
-        "activity": [],
-        "effect": []
-      }
+      "dependents": []
     },
     "walledtemplates": {
       "wallsBlock": "globalDefault",

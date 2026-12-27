@@ -2,7 +2,7 @@
 // Read First!!!!
 // Adds damage resistance when the owner is attacked by a ranged weapon attack and triggers a reaction to change the
 // target to the owner of the shield when an other target is attacked.
-// v2.2.0
+// v2.2.1
 // Author: Elwin#1410 based on Ris version
 // Dependencies:
 //  - DAE [on]
@@ -78,6 +78,7 @@ export async function shieldOfMissileAttraction({
         return;
       }
 
+      // TODO patch for MidiQOL 14.9+
       // Swap original target for wielding token
       workflow.targets.delete(token);
       workflow.targets.add(sourceToken);
@@ -95,6 +96,7 @@ export async function shieldOfMissileAttraction({
     }
   } else if (args[0] === "on") {
     if (!actor.getFlag(MODULE_ID, "shieldOfMissileAttractionCurse")) {
+      // TODO revise: put cursed directly like in Blade of Medusa with hidden icon
       const effectData = item.effects
         .find(
           (ae) => !ae.transfer && ae.changes.some((c) => c.key === `flags.${MODULE_ID}.shieldOfMissileAttractionCurse`),

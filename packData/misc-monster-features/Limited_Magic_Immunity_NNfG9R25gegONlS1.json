@@ -28,7 +28,7 @@
     "requirements": "",
     "activities": {},
     "identifier": "limited-magic-immunity",
-    "advancement": [],
+    "advancement": {},
     "enchant": {},
     "prerequisites": {
       "level": null,
@@ -44,26 +44,48 @@
       "origin": null,
       "_id": "v3vv4QS3B0B2Y7Vx",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.midi-qol.magicResistance.all",
-          "mode": 0,
-          "value": "1",
-          "priority": 20
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.magicResistance.all",
+            "value": 1,
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "jqk5LlHpQRHeJpXX",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.monsters.rakshasa.limitedMagicImmunity,isTargeted",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "ao3sK5ROe266afy9",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
         },
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.monsters.rakshasa.limitedMagicImmunity,isTargeted",
-          "priority": 20
-        }
-      ],
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -80,9 +102,7 @@
           "specialDuration": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -105,6 +125,9 @@
           "statuses": []
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!NNfG9R25gegONlS1.v3vv4QS3B0B2Y7Vx"
     }
   ],

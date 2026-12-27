@@ -2,7 +2,7 @@
 // Read First!!!!
 // Marks a target for Planar Warrior damage, and replaces the damage type of the weapon used by the first attack that
 // hits before the end of the round by force damage.
-// v1.0.1
+// v1.0.2
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -108,7 +108,7 @@ async function handleOnUsePostActiveEffects(workflow, actor) {
   let newChanges = foundry.utils.deepClone(selfEffect.changes);
   const change = newChanges.find((ch) => ch.key === `flags.${MODULE_ID}.planarWarrior.targetUuid`);
   if (change) {
-    change.value = target.document.uuid;
+    change.value = target.uuid ?? target.document?.uuid;
   }
   // Delete marked effect when self effect is deleted
   newChanges.push({ key: "flags.dae.deleteUuid", value: markedEffect.uuid });
@@ -172,7 +172,9 @@ function isValidTarget(workflow) {
     return false;
   }
 
-  const targetUuid = workflow.hitTargets.first().document.uuid;
+  // TODO revise when MidiQOL 14.9+
+  const target = workflow.hitTargets.first();
+  const targetUuid = target.uuid ?? target.document?.uuid;
   // only on the marked target
   if (targetUuid !== workflow.actor.getFlag(MODULE_ID, "planarWarrior.targetUuid")) {
     return false;

@@ -26,13 +26,15 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "special": "",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "flags": {},
@@ -57,7 +59,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "override": false
         },
@@ -90,7 +93,8 @@
             "mode": "whole",
             "number": 1,
             "formula": ""
-          }
+          },
+          "modifiers": []
         },
         "useConditionText": "",
         "useConditionReason": "",
@@ -135,7 +139,12 @@
           "autoCEEffects": "default",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
-          "skipConcentrationCheck": false
+          "skipConcentrationCheck": false,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -143,6 +152,34 @@
           "preRemoveConditionText": "",
           "postRemoveConditionText": "",
           "rollAs": "target"
+        },
+        "img": "",
+        "behaviors": [],
+        "otherActivityId": null,
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
         }
       },
       "rD8MX6TnPwoClzA4": {
@@ -169,13 +206,15 @@
           ]
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "spec",
           "concentration": false,
           "override": false,
-          "special": ""
+          "special": "",
+          "expiry": null
         },
         "effects": [
           {
@@ -183,7 +222,8 @@
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           }
         ],
         "flags": {},
@@ -197,7 +237,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -235,7 +276,8 @@
           },
           "number": 1,
           "denomination": 6,
-          "bonus": "4"
+          "bonus": "4",
+          "modifiers": []
         },
         "useConditionText": "!target?.flags.dae?.healedWithKit",
         "useConditionReason": "Target has already been healed with a kit",
@@ -280,7 +322,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -289,7 +336,35 @@
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
         },
-        "name": "Heal with Kit"
+        "name": "Heal with Kit",
+        "img": "",
+        "behaviors": [],
+        "otherActivityId": null,
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       }
     },
     "uses": {
@@ -297,7 +372,7 @@
       "recovery": [],
       "max": ""
     },
-    "advancement": [],
+    "advancement": {},
     "description": {
       "chat": "",
       "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\nBased on MotoMoto version.\n <h3>Requires:</h3>\n<ul>\n   <li>Elwin Helpers (Enable in Settings)</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This is a passive feat that heals 1 HP when a creature is stabilized by the owner using a Healer's Kit. \n It can also by used to heal a creature with an Healer's Kit.</p></details>"
@@ -333,21 +408,38 @@
       "transfer": false,
       "_id": "kr8TPHCBIZNJclS4",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.dae.healedWithKit",
-          "mode": 5,
-          "value": "true",
-          "priority": 20
-        }
-      ],
-      "showIcon": 2,
+      "system": {
+        "changes": [
+          {
+            "key": "flags.dae.healedWithKit",
+            "value": true,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "TTRNT4cwnHSIiBEM",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -355,9 +447,7 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "enableCondition": "",
@@ -378,52 +468,89 @@
           "overlay": false
         }
       },
+      "start": null,
+      "showIcon": 2,
+      "folder": null,
       "_key": "!items.effects!G9cV05qgJzsxteEg.kr8TPHCBIZNJclS4"
     },
     {
       "name": "Healer",
-      "changes": [
-        {
-          "key": "flags.midi-qol.optional.healer.damage.heal",
-          "mode": 0,
-          "value": "function.MISC.macros.features.healer",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.optional.healer.count",
-          "mode": 5,
-          "value": "every",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.optional.healer.force",
-          "mode": 5,
-          "value": "item.itemType === \"feat\" && item.identifier === \"healer\" && activity.identifier === \"heal-with-kit\"",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.optional.healer.displayBonusRolls",
-          "mode": 5,
-          "value": "false",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.features.healer,postRollFinished",
-          "priority": 20
-        }
-      ],
       "transfer": true,
       "img": "icons/environment/people/cleric-grey.webp",
       "_id": "HFIwNVqD68mMRVXN",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.optional.healer.damage.heal",
+            "value": "function.MISC.macros.features.healer",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "fAV2BwybfxC3yTzI",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.optional.healer.count",
+            "value": "every",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "aDBYwHpBrpgc2nIL",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.optional.healer.force",
+            "value": "item.itemType === \"feat\" && item.identifier === \"healer\" && activity.identifier === \"heal-with-kit\"",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "hfaNI33oKugEqbwW",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.optional.healer.displayBonusRolls",
+            "value": false,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "abaOh2iRHP41JgEA",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.features.healer,postRollFinished",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "FOjElNJSZVha6Xda",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "origin": null,
@@ -432,9 +559,7 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "enableCondition": "",
@@ -452,6 +577,9 @@
           "overlay": false
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!G9cV05qgJzsxteEg.HFIwNVqD68mMRVXN"
     }
   ],

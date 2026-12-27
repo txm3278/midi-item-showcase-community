@@ -31,7 +31,6 @@
       "value": 0,
       "denomination": "gp"
     },
-    "rarity": "rare",
     "attunement": "required",
     "equipped": false,
     "cover": null,
@@ -42,8 +41,7 @@
     },
     "armor": {
       "value": 2,
-      "dex": null,
-      "magicalBonus": null
+      "dex": null
     },
     "hp": {
       "value": null,
@@ -68,6 +66,9 @@
     "activities": {},
     "identifier": "shield-of-missile-attraction",
     "attuned": false,
+    "rarities": [
+      "rare"
+    ],
     "crew": {
       "value": []
     }
@@ -79,24 +80,11 @@
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "disabled": false,
       "_id": "OtCRp2ff3vM88UxP",
-      "changes": [
-        {
-          "key": "system.traits.dr.midi.rwak",
-          "mode": 5,
-          "value": "1",
-          "priority": 20
-        },
-        {
-          "key": "macro.execute",
-          "mode": 0,
-          "value": "function.MISC.macros.items.shieldOfMissileAttraction",
-          "priority": 20
-        }
-      ],
       "description": "",
       "transfer": true,
       "statuses": [],
@@ -130,9 +118,7 @@
           "statuses": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -141,8 +127,46 @@
       "tint": "#ffffff",
       "img": "icons/equipment/shield/kite-decorative-steel-claws.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "system.traits.dr.midi.rwak",
+            "value": 1,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "ujeepT9VJEL9B2XM",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "macro.execute",
+            "value": "function.MISC.macros.items.shieldOfMissileAttraction",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "G3CbVdYF2o531g2Y",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "magical": true,
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}"
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!dDQYBOP8N7n3fDvh.OtCRp2ff3vM88UxP"
     },
     {
@@ -151,28 +175,48 @@
       "origin": null,
       "_id": "lAxTT23EodMCCr9t",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.items.shieldOfMissileAttraction,tpr.isTargeted|reactionNone=true;ignoreSelf=true;post=true;range=10;condition=tpr.isRangedWeaponAttack",
-          "priority": 20,
-          "fieldDescription": ""
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.items.shieldOfMissileAttraction,tpr.isTargeted|reactionNone=true;ignoreSelf=true;post=true;range=10;condition=tpr.isRangedWeaponAttack",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "T3LTVIMmPAC6Ijng",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-item-showcase-community.shieldOfMissileAttractionCurse",
+            "value": true,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "X5bJAsKuDMLPFLGx",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "magical": true,
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
         },
-        {
-          "key": "flags.midi-item-showcase-community.shieldOfMissileAttractionCurse",
-          "mode": 5,
-          "value": "true",
-          "priority": 20,
-          "fieldDescription": ""
-        }
-      ],
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}"
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -195,9 +239,7 @@
           "dontApply": false
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -220,6 +262,9 @@
           "statuses": []
         }
       },
+      "showIcon": 2,
+      "start": null,
+      "folder": null,
       "_key": "!items.effects!dDQYBOP8N7n3fDvh.lAxTT23EodMCCr9t"
     }
   ],

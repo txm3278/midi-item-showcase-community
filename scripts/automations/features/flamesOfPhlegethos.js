@@ -3,7 +3,7 @@
 // Rerolls ones on fire damage spells. It also adds a flame effect that sheds light on the caster when
 // a spell with fire damage is cast and an aura effect that allows to damage any creature within 5' hitting him
 // with a melee attack.
-// v3.3.5
+// v3.3.6
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -33,18 +33,21 @@
 //   Note: This is done, to not interfere with other effects the attack could have.
 // ###################################################################################################
 
-export async function flamesOfPhlegethos({ speaker, actor, token, character, item, args, scope, workflow, options }) {
-  // Default name of the item
-  const DEFAULT_ITEM_NAME = "Flames of Phlegethos";
-  // Set to false to remove debug logging
-  const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
-  // Normally should be one, but for test purpose can be set to an higher value
-  const rerollNumber = 1;
+// Default name of the item
+const DEFAULT_ITEM_NAME = "Flames of Phlegethos";
+// Normally should be one, but for test purpose can be set to an higher value
+const rerollNumber = 1;
 
-  if (!foundry.utils.isNewerVersion(globalThis?.elwinHelpers?.version ?? "1.1", "3.5.5")) {
+/**
+ * Validates if the required dependencies are met.
+ *
+ * @returns {boolean} True if the requirements are met, false otherwise.
+ */
+function checkDependencies() {
+  if (foundry.utils.isNewerVersion("3.5.11", globalThis?.elwinHelpers?.version ?? "1.1")) {
     const errorMsg = `${DEFAULT_ITEM_NAME} | ${game.i18n.localize("midi-item-showcase-community.ElwinHelpersRequired")}`;
     ui.notifications.error(errorMsg);
-    return;
+    return false;
   }
   const dependencies = ["dae", "midi-qol"];
   if (game.release.generation < 14) {
@@ -52,8 +55,16 @@ export async function flamesOfPhlegethos({ speaker, actor, token, character, ite
     dependencies.push("ATL");
   }
   if (!elwinHelpers.requirementsSatisfied(DEFAULT_ITEM_NAME, dependencies)) {
+    return false;
+  }
+  return true;
+}
+
+export async function flamesOfPhlegethos({ speaker, actor, token, character, item, args, scope, workflow, options }) {
+  if (!checkDependencies()) {
     return;
   }
+  const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
 
   if (debug) {
     console.warn(
@@ -62,6 +73,7 @@ export async function flamesOfPhlegethos({ speaker, actor, token, character, ite
       arguments,
     );
   }
+
   if (args[0].tag === "OnUse" && args[0].macroPass === "postDamageRoll") {
     if (scope.rolledItem?.type !== "spell" || !workflow.damageRolls?.length) {
       // Only works on spell with damage rolls
@@ -96,20 +108,26 @@ export async function flamesOfPhlegethos({ speaker, actor, token, character, ite
     }
 
     if (rerollDice && diceToReroll.length > 0) {
-      diceToReroll.forEach((die) => die.reroll(`r<=${rerollNumber}`));
+      await Promise.all(diceToReroll.map((die) => die.reroll(`r<=${rerollNumber}`)));
+      // Force recompute of roll total to take into account dice rerolls
+      damageRolls.forEach((dmgRoll) => {
+        dmgRoll._total = dmgRoll._evaluateTotal();
+      });
       if (debug) {
         console.warn(`${DEFAULT_ITEM_NAME} | Rerolled damage dice`, diceToReroll);
       }
       // setDamageRoll only needed for dndv3 2.4.1.
       if (!workflow.setDamageRolls) {
         await workflow.setDamageRoll(workflow.damageRoll);
+      } else {
+        await workflow.setDamageRolls(damageRolls);
       }
-      await rollNewDice(diceToReroll);
+      await rollNewDice(diceToReroll, debug);
     }
 
     if (activateFlames) {
       // Add active effect for aura (for reactive damage) and flames effects
-      const flamesEffectData = getFlamesEffectData(workflow, scope.macroItem);
+      const flamesEffectData = getFlamesEffectData(scope.macroItem);
 
       // Delete the effect if it already exists before reapplying it
       await actor.effects.getName(flamesEffectData.name)?.delete();
@@ -143,13 +161,12 @@ export async function flamesOfPhlegethos({ speaker, actor, token, character, ite
 
     if (!actor || !token || !targetToken || workflow.actorUuid === scope.macroItem?.parent.uuid) {
       // Missing info or attacker is the owner of the feat...
-      console.warn(
-        `${DEFAULT_ITEM_NAME} | Missing info or attacker hits himself`,
+      console.warn(`${DEFAULT_ITEM_NAME} | Missing info or attacker hits himself`, {
         actor,
         token,
         targetToken,
-        scope.macroItem,
-      );
+        sourceItem: scope.macroItem,
+      });
       return;
     }
     const closeDist = dnd5e.utils.convertLength(5, "ft", canvas.grid.units, { strict: false });
@@ -216,173 +233,176 @@ export async function flamesOfPhlegethos({ speaker, actor, token, character, ite
       await MidiQOL.socket().executeAsUser("completeActivityUse", player.id, data);
     });
   }
+}
 
-  /**
-   * Prompts the user of the token if he wants to activate the flames and/or reroll dice.
-   *
-   * @param {Item5e} sourceItem the feat item.
-   * @param {Dice[]} diceToReroll array of dice that needs to be rerolled.
-   * @param {number} rerollNumber the number limit up to when the dice are rerolled.
-   * @returns an array of two booleans, the first for the flame activation, the second for the dice reroll.
-   */
-  async function promptActivateFlamesAndOrRerollDice(sourceItem, diceToReroll, rerollNumber) {
-    let choices = [
-      new foundry.data.fields.BooleanField({ initial: true, label: "Activate flames" }).toFormGroup(
-        {},
-        { name: "activateFlames", value: true },
-      ).outerHTML,
-    ];
-    if (diceToReroll.length > 0) {
-      choices.push(
-        new foundry.data.fields.BooleanField({
-          initial: true,
-          label: `Reroll ${rerollNumber}s${rerollNumber !== 1 ? " and lower" : ""}`,
-        }).toFormGroup({}, { name: "rerollDice", value: true }).outerHTML,
-      );
-    }
-    const content = `<fieldset>${choices.join("")}</fieldset>`;
-    const dataset = await foundry.applications.api.DialogV2.wait({
-      window: { title: `${sourceItem.name}` },
-      content,
-      rejectClose: false,
-      modal: true,
-      buttons: [
-        {
-          action: "ok",
-          label: "Ok",
-          callback: (_, button, __) =>
-            new (foundry.applications.ux?.FormDataExtended ?? FormDataExtended)(button.form).object,
-        },
-        {
-          action: "cancel",
-          label: "Cancel",
-        },
-      ],
-    });
-    return dataset ?? { activateFlames: undefined, rerollDice: undefined };
+/**
+ * Prompts the user of the token if he wants to activate the flames and/or reroll dice.
+ *
+ * @param {Item} sourceItem the feat item.
+ * @param {foundry.dice.terms.Dice[]} diceToReroll array of dice that needs to be rerolled.
+ * @param {number} rerollNumber the number limit up to when the dice are rerolled.
+ * @returns {Promise<{ activateFlames: boolean, rerollDice: boolean }>} a promise that resolves to an object of two booleans attributes,
+ *         activateFlames for the flame activation and rerollDice for the dice reroll.
+ */
+async function promptActivateFlamesAndOrRerollDice(sourceItem, diceToReroll, rerollNumber) {
+  let choices = [
+    new foundry.data.fields.BooleanField({ initial: true, label: "Activate flames" }).toFormGroup(
+      {},
+      { name: "activateFlames", value: true },
+    ).outerHTML,
+  ];
+  if (diceToReroll.length > 0) {
+    choices.push(
+      new foundry.data.fields.BooleanField({
+        initial: true,
+        label: `Reroll ${rerollNumber}s${rerollNumber !== 1 ? " and lower" : ""}`,
+      }).toFormGroup({}, { name: "rerollDice", value: true }).outerHTML,
+    );
   }
-
-  /**
-   * Reroll dice for which result were lower or equal to the specified rerollNumber.
-   * If DSN is enabled, also show the rerolled dice with DSN.
-   *
-   * @param {Dice} dice the dice to reroll.
-   */
-  async function rollNewDice(dice) {
-    let terms = [];
-    dice.forEach((die) => {
-      let dieJson = die.toJSON();
-      // Only keep last nb results (the new results of the rerolled ones)
-      const rerolledResults = die.results.filter((result) => result.rerolled);
-      dieJson.results = dieJson.results.slice(dieJson.results.length - rerolledResults.length);
-      foundry.utils.setProperty(dieJson, "options.flavor", "fire");
-      // Add dummy + operator if we want to roll multiple dice
-      if (terms.length > 0) {
-        const operatorTerm = new foundry.dice.terms.OperatorTerm({ operator: "+" }).evaluate();
-        terms.push(operatorTerm);
-      }
-      terms.push(new foundry.dice.terms.Die(dieJson));
-    });
-
-    const rerolledResult = Roll.fromTerms(terms);
-    if (debug) {
-      console.warn(`${DEFAULT_ITEM_NAME} | Rerolled dice`, rerolledResult);
-    }
-    MidiQOL.displayDSNForRoll(rerolledResult, "damageRoll");
-  }
-
-  /**
-   * Returns the effect data for the light and Token Magic FX flames.
-   *
-   * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
-   * @param {Item5e} sourceItem - The Flames of Phlegethos feat item.
-   *
-   * @returns {object} the active effect data for the light and Token Magic FX flames.
-   */
-  function getFlamesEffectData(workflow, sourceItem) {
-    const tokenKeyPrefix = game.release.generation >= 14 ? "token" : "ATL";
-    const flamesEffectData = {
-      changes: [
-        {
-          key: "flags.midi-qol.onUseMacroName",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-          value: `ItemMacro.${sourceItem.uuid},isDamaged`,
-          priority: "20",
-        },
-        {
-          key: `${tokenKeyPrefix}.light.dim`,
-          mode: CONST.ACTIVE_EFFECT_MODES.UPGRADE,
-          value: "60",
-          priority: "20",
-        },
-        {
-          key: `${tokenKeyPrefix}.light.bright`,
-          mode: CONST.ACTIVE_EFFECT_MODES.UPGRADE,
-          value: "30",
-          priority: "20",
-        },
-        {
-          key: `${tokenKeyPrefix}.light.animation.type`,
-          mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-          value: "torch",
-          priority: "20",
-        },
-        {
-          key: `${tokenKeyPrefix}.light.animation.speed`,
-          mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-          value: 1,
-          priority: "20",
-        },
-        {
-          key: `${tokenKeyPrefix}.light.animation.intensity`,
-          mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-          value: 1,
-          priority: "20",
-        },
-        {
-          key: `${tokenKeyPrefix}.light.color`,
-          mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-          value: "#a2642a",
-          priority: "20",
-        },
-        {
-          key: `${tokenKeyPrefix}.light.alpha`,
-          mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-          value: tokenKeyPrefix === "token" ? 0.49 : 0.7,
-          priority: "20",
-        },
-      ],
-      duration: game.release.generation >= 14 ? { expiry: "sourceEnd" } : { rounds: 1, turns: 1 },
-      img: sourceItem.img,
-      name: `${sourceItem.name} - Flames`,
-      origin: sourceItem.uuid,
-      transfer: false,
-      flags: {
-        dae: {
-          stackable: "noneName",
-          specialDuration: game.release.generation >= 14 ? [] : ["turnEndSource"],
-        },
+  const content = `<fieldset>${choices.join("")}</fieldset>`;
+  const dataset = await foundry.applications.api.DialogV2.wait({
+    window: { title: `${sourceItem.name}` },
+    content,
+    rejectClose: false,
+    modal: true,
+    buttons: [
+      {
+        action: "ok",
+        label: "Ok",
+        callback: (_, button, __) =>
+          new (foundry.applications.ux?.FormDataExtended ?? FormDataExtended)(button.form).object,
       },
-    };
+      {
+        action: "cancel",
+        label: "Cancel",
+      },
+    ],
+  });
+  return dataset ?? { activateFlames: undefined, rerollDice: undefined };
+}
 
-    if (game.modules.get("tokenmagic")?.active) {
-      flamesEffectData.changes.push({
-        key: "macro.tokenMagic",
-        mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-        value: "fire",
-        priority: "20",
-      });
+/**
+ * Reroll dice for which result were lower or equal to the specified rerollNumber.
+ * If DSN is enabled, also show the rerolled dice with DSN.
+ *
+ * @param {foundry.dice.terms.Dice} dice the dice to reroll.
+ * @param {boolean} debug - Whether to display debug information.
+ * @returns {Promise<void>} a promise that resolves when the reroll is complete.
+ */
+async function rollNewDice(dice, debug) {
+  let terms = [];
+  dice.forEach((die) => {
+    let dieJson = die.toJSON();
+    // Only keep last nb results (the new results of the rerolled ones)
+    const rerolledResults = die.results.filter((result) => result.rerolled);
+    dieJson.results = dieJson.results.slice(dieJson.results.length - rerolledResults.length);
+    foundry.utils.setProperty(dieJson, "options.flavor", "fire");
+    // Add dummy + operator if we want to roll multiple dice
+    if (terms.length > 0) {
+      const operatorTerm = new foundry.dice.terms.OperatorTerm({ operator: "+" }).evaluate();
+      terms.push(operatorTerm);
     }
+    terms.push(new foundry.dice.terms.Die(dieJson));
+  });
 
-    return flamesEffectData;
+  const rerolledResult = Roll.fromTerms(terms);
+  if (debug) {
+    console.warn(`${DEFAULT_ITEM_NAME} | Rerolled dice`, rerolledResult);
+  }
+  MidiQOL.displayDSNForRoll(rerolledResult, "damageRoll");
+}
+
+/**
+ * Returns the effect data for the light and Token Magic FX flames.
+ *
+ * @param {Item} sourceItem - The Flames of Phlegethos feat item.
+ *
+ * @returns {object} the active effect data for the light and Token Magic FX flames.
+ */
+function getFlamesEffectData(sourceItem) {
+  const tokenKeyPrefix = game.release.generation >= 14 ? "token" : "ATL";
+  const flamesEffectData = {
+    changes: [
+      {
+        key: "flags.midi-qol.onUseMacroName",
+        mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+        value: `ItemMacro.${sourceItem.uuid},isDamaged`,
+        priority: "20",
+      },
+      {
+        key: `${tokenKeyPrefix}.light.dim`,
+        mode: CONST.ACTIVE_EFFECT_MODES.UPGRADE,
+        value: "60",
+        priority: "20",
+      },
+      {
+        key: `${tokenKeyPrefix}.light.bright`,
+        mode: CONST.ACTIVE_EFFECT_MODES.UPGRADE,
+        value: "30",
+        priority: "20",
+      },
+      {
+        key: `${tokenKeyPrefix}.light.animation.type`,
+        mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+        value: "torch",
+        priority: "20",
+      },
+      {
+        key: `${tokenKeyPrefix}.light.animation.speed`,
+        mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+        value: 1,
+        priority: "20",
+      },
+      {
+        key: `${tokenKeyPrefix}.light.animation.intensity`,
+        mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+        value: 1,
+        priority: "20",
+      },
+      {
+        key: `${tokenKeyPrefix}.light.color`,
+        mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+        value: "#a2642a",
+        priority: "20",
+      },
+      {
+        key: `${tokenKeyPrefix}.light.alpha`,
+        mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+        value: tokenKeyPrefix === "token" ? 0.49 : 0.7,
+        priority: "20",
+      },
+    ],
+    duration: game.release.generation >= 14 ? { expiry: "sourceEnd" } : { rounds: 1, turns: 1 },
+    img: sourceItem.img,
+    name: `${sourceItem.name} - Flames`,
+    origin: sourceItem.uuid,
+    transfer: false,
+    flags: {
+      dae: {
+        stackable: "noneName",
+        specialDuration: game.release.generation >= 14 ? [] : ["turnEndSource"],
+      },
+    },
+  };
+
+  if (game.modules.get("tokenmagic")?.active) {
+    flamesEffectData.changes.push({
+      key: "macro.tokenMagic",
+      mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+      value: "fire",
+      priority: "20",
+    });
   }
 
-  /**
-   * Wait for the specified number of milliseconds.
-   *
-   * @param {number} ms number of ms to wait.
-   */
-  async function wait(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
+  return flamesEffectData;
+}
+
+/**
+ * Wait for the specified number of milliseconds.
+ *
+ * @param {number} ms number of ms to wait.
+ * @returns {Promise<void>} a promise that resolves after the specified number of milliseconds.
+ */
+async function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }

@@ -9,31 +9,12 @@
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "transfer": true,
       "disabled": false,
       "_id": "p9MXq1p5tZ9RSJms",
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.psionicPower,tpr.isDamaged|canSee=true;post=true",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.psionicPower,postRollFinished",
-          "priority": 20
-        },
-        {
-          "key": "macro.execute",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.psionicPower",
-          "priority": 20
-        }
-      ],
       "description": "",
       "statuses": [],
       "flags": {
@@ -46,6 +27,7 @@
           "selfTargetAlways": false,
           "dontApply": false,
           "stackable": "noneName",
+          "showIcon": false,
           "durationExpression": "",
           "macroRepeat": "startEveryTurn",
           "specialDuration": [],
@@ -69,9 +51,7 @@
           "statuses": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -80,8 +60,56 @@
       "tint": "#ffffff",
       "img": "icons/magic/perception/third-eye-blue-red.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.classFeatures.psionicPower,tpr.isDamaged|canSee=true;post=true",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "FrQC6wFmHnf1prUo",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.classFeatures.psionicPower,postRollFinished",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "509GVNceIsze9BXf",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "macro.execute",
+            "value": "function.MISC.macros.classFeatures.psionicPower",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "v8kBoSujgRdx1irR",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!1A5pTs8tmemE7euN.p9MXq1p5tZ9RSJms"
     },
     {
@@ -90,20 +118,38 @@
       "origin": null,
       "_id": "swyWHd4QngjwiwD9",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.dae.protectiveFieldPreventedDmg",
-          "mode": 5,
-          "value": "@utilityRollTotal",
-          "priority": 20
-        }
-      ],
+      "system": {
+        "changes": [
+          {
+            "key": "flags.dae.protectiveFieldPreventedDmg",
+            "value": "@utilityRollTotal",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "bIfvnV3WlwjnqMZf",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "turnEnd"
+        "expiry": "turnEnd",
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -112,13 +158,12 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "disableCondition": "",
           "stackable": "noneName",
+          "showIcon": false,
           "disableIncapacitated": false,
           "durationExpression": "",
           "macroRepeat": "none",
@@ -128,12 +173,17 @@
           "enableCondition": "",
           "selfTarget": false,
           "selfTargetAlways": false,
-          "dontApply": false
+          "dontApply": false,
+          "applicationMode": "default",
+          "expiryMode": "default"
         },
         "core": {
           "overlay": false
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!1A5pTs8tmemE7euN.swyWHd4QngjwiwD9"
     }
   ],
@@ -166,13 +216,15 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "special": "",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
@@ -180,7 +232,8 @@
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           }
         ],
         "range": {
@@ -204,7 +257,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "override": false
         },
@@ -253,16 +307,21 @@
           "forceDamageDialog": "never",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
           "otherActivityAsParentType": true,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -283,6 +342,32 @@
           "requireAttunement": false,
           "requireIdentification": false,
           "requireMagic": false
+        },
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
         },
         "otherActivityAsParentType": true
       },
@@ -313,13 +398,15 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "special": "",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -343,7 +430,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "override": false
         },
@@ -365,6 +453,7 @@
               "types": [
                 "force"
               ],
+              "modifiers": [],
               "scaling": {
                 "number": 1
               }
@@ -409,15 +498,20 @@
           "forceConsumeDialog": "never",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "forceRollDialog": "default",
           "forceDamageDialog": "default",
           "otherActivityAsParentType": true,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -437,7 +531,34 @@
           "requireIdentification": false,
           "requireMagic": false
         },
-        "flags": {}
+        "behaviors": [],
+        "flags": {},
+        "otherActivityId": null,
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "utilityPsPRclNe4": {
         "name": "Recovery",
@@ -471,13 +592,15 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "special": "",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -501,7 +624,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "override": false
         },
@@ -560,15 +684,20 @@
           "forceConsumeDialog": "never",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "forceRollDialog": "default",
           "forceDamageDialog": "default",
           "otherActivityAsParentType": true,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -589,7 +718,33 @@
           "requireIdentification": false,
           "requireMagic": false
         },
+        "behaviors": [],
         "flags": {},
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true
       },
       "kLZguwpCM2YmcNoW": {
@@ -617,13 +772,15 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "special": "",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -647,7 +804,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "override": false
         },
@@ -714,7 +872,12 @@
           "skipConcentrationCheck": false,
           "autoCEEffects": "default",
           "triggeredActivityConsume": true,
-          "triggeredActivityConfigure": true
+          "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -737,7 +900,33 @@
         },
         "flags": {},
         "otherActivityAsParentType": true,
-        "_id": "kLZguwpCM2YmcNoW"
+        "_id": "kLZguwpCM2YmcNoW",
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "SkSbWKHlktTBv0Eb": {
         "type": "utility",
@@ -765,13 +954,15 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "special": "",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -795,7 +986,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "override": false
         },
@@ -853,7 +1045,12 @@
           "skipConcentrationCheck": false,
           "autoCEEffects": "default",
           "triggeredActivityConsume": true,
-          "triggeredActivityConfigure": true
+          "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -876,7 +1073,33 @@
         },
         "flags": {},
         "otherActivityAsParentType": true,
-        "_id": "SkSbWKHlktTBv0Eb"
+        "_id": "SkSbWKHlktTBv0Eb",
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       }
     },
     "uses": {
@@ -890,7 +1113,7 @@
       ]
     },
     "description": {
-      "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\n<h3>Requires:</h3>\n<ul>\n   <li>Times-up</li>\n   <li>Elwin Helpers (Enable in Settings)</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This item supports Telekinetic Movement (free use or spending an Psionic Energy die) as well as applying the\n Pisonic Strike activity when the requirements are met.<br>It is also a reaction item that gets triggered by the third party reaction effect when appropriate.</p><p><strong>Note:</strong> A scale dice value must be configured on the 'Psi Warrior' subclass, its data value should resolve to '@scale.psi-warrior.energy-die'.\n <br>RAW the target should be 'Creature', but use 'Ally' to trigger reaction on allies only.\n <br>Telekinetic Movement is not automated.</p>\n</details>",
+      "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\n<h3>Requires:</h3>\n<ul>\n   <li>Times-up (less than v14)</li>\n   <li>Elwin Helpers (Enable in Settings)</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This item supports Telekinetic Movement (free use or spending an Psionic Energy die) as well as applying the\n Pisonic Strike activity when the requirements are met.<br>It is also a reaction item that gets triggered by the third party reaction effect when appropriate.</p><p><strong>Note:</strong> A scale dice value must be configured on the 'Psi Warrior' subclass, its data value should resolve to '@scale.psi-warrior.energy-die'.\n <br>RAW the target should be 'Creature', but use 'Ally' to trigger reaction on allies only.\n <br>Telekinetic Movement is not automated.</p>\n</details>",
       "chat": "<div class=\"ddb\">\nYou have [[2* @prof]] Psionic Energy dice ([[/roll @scale.psi-warrior.psionic-power]]), and they fuel various psionic powers you have.\n</div>"
     },
     "identifier": "psionic-power",
@@ -902,7 +1125,7 @@
       "rules": "2014",
       "revision": 1
     },
-    "advancement": [],
+    "advancement": {},
     "cover": null,
     "crewed": false,
     "enchant": {},
@@ -920,10 +1143,7 @@
   },
   "flags": {
     "dnd5e": {
-      "advancementOrigin": "VAj7tkk76TGaFKsO",
-      "riders": {
-        "activity": []
-      }
+      "advancementOrigin": "VAj7tkk76TGaFKsO"
     },
     "midi-qol": {
       "removeAttackDamageButtons": "default",
@@ -934,12 +1154,6 @@
       "effectCondition": "",
       "rollAttackPerTarget": "default",
       "onUseMacroName": "[postActiveEffects]function.MISC.macros.classFeatures.psionicPower"
-    },
-    "obsidian": {
-      "source": {
-        "type": "class",
-        "text": "Fighter"
-      }
     },
     "walledtemplates": {
       "wallsBlock": "globalDefault",

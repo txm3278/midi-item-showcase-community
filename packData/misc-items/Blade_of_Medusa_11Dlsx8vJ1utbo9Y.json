@@ -23,12 +23,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "perm",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
@@ -45,7 +47,8 @@
                 "IWPgISj2oKtQVgnZ"
               ],
               "item": []
-            }
+            },
+            "uuid": null
           }
         ],
         "flags": {},
@@ -57,7 +60,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -136,7 +140,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -146,7 +155,34 @@
           "postRemoveConditionText": ""
         },
         "name": "Blade of Medusa",
-        "otherActivityId": null
+        "img": "",
+        "behaviors": [],
+        "otherActivityId": null,
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       },
       "LVUTUGzs3VxbfmhP": {
         "type": "save",
@@ -166,12 +202,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
@@ -180,7 +218,8 @@
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           }
         ],
         "flags": {},
@@ -193,7 +232,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -233,7 +273,8 @@
           "dc": {
             "calculation": "",
             "formula": "15"
-          }
+          },
+          "visible": true
         },
         "useConditionText": "",
         "useConditionReason": "",
@@ -278,7 +319,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -289,7 +335,34 @@
         },
         "otherActivityId": "none",
         "otherActivityAsParentType": true,
-        "friendlySave": "default"
+        "friendlySave": "default",
+        "img": "",
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       }
     },
     "uses": {
@@ -324,7 +397,6 @@
       "value": 0,
       "denomination": "gp"
     },
-    "rarity": "",
     "attunement": "",
     "attuned": false,
     "equipped": false,
@@ -344,7 +416,8 @@
         },
         "number": null,
         "denomination": null,
-        "bonus": ""
+        "bonus": "",
+        "modifiers": []
       },
       "versatile": {
         "types": [],
@@ -353,7 +426,8 @@
         },
         "scaling": {
           "number": 1
-        }
+        },
+        "modifiers": []
       }
     },
     "properties": [],
@@ -366,7 +440,8 @@
       "value": "simpleM",
       "baseItem": ""
     },
-    "mastery": ""
+    "mastery": "",
+    "rarities": []
   },
   "effects": [
     {
@@ -375,73 +450,128 @@
       "img": "systems/dnd5e/icons/spell-tiers/spell3.webp",
       "disabled": true,
       "_id": "UFYhE7HSg6hG2bZI",
-      "system": {},
-      "changes": [
-        {
-          "key": "name",
-          "mode": 5,
-          "value": "Blade of Medusa {}",
-          "priority": 20
+      "system": {
+        "changes": [
+          {
+            "key": "name",
+            "value": "Blade of Medusa {}",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "GJkQElMR082NoR0q",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.description.value",
+            "value": "{}\n<p>Replace with proper descrition</p>",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "rp4OuK6SMJ9DeMyr",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.properties",
+            "value": "mgc",
+            "priority": 20,
+            "type": "add",
+            "phase": "initial",
+            "_id": "TbrDBnrzgUKwhMte",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.attunement",
+            "value": "required",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "guToHQ2X9V2pDgc9",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.identifier",
+            "value": "blade-of-medusa-{}",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "jzkTLHh0aVU00INE",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.rarity",
+            "value": "veryRare",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "FyKyrgKznLYEvIL7",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.price.value",
+            "value": 40000,
+            "priority": 20,
+            "type": "add",
+            "phase": "initial",
+            "_id": "klg3Fvg3p4vxh6Xc",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.items.bladeOfMedusa,postActiveEffects",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "YLzHmA3jKa9PatjM",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.unidentified.description",
+            "value": "@item.description.value",
+            "priority": 10,
+            "type": "override",
+            "phase": "initial",
+            "_id": "rxN9jSNZ2THurRi2",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.unidentified.name",
+            "value": "@item.name",
+            "priority": 10,
+            "type": "override",
+            "phase": "initial",
+            "_id": "HCodO7TfQSJJrxuI",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "rider": {
+          "activities": [],
+          "effects": [],
+          "items": []
         },
-        {
-          "key": "system.description.value",
-          "mode": 5,
-          "value": "{}\n<p>@Embed[Compendium.midi-item-showcase-community.misc-items.Item.11Dlsx8vJ1utbo9Y caption=false]</p>",
-          "priority": 20
+        "origin": {
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "item": null,
+          "message": null
         },
-        {
-          "key": "system.properties",
-          "mode": 2,
-          "value": "mgc",
-          "priority": 20
-        },
-        {
-          "key": "system.attunement",
-          "mode": 5,
-          "value": "required",
-          "priority": 20
-        },
-        {
-          "key": "system.identifier",
-          "mode": 5,
-          "value": "blade-of-medusa-{}",
-          "priority": 20
-        },
-        {
-          "key": "system.rarity",
-          "mode": 5,
-          "value": "veryRare",
-          "priority": 20
-        },
-        {
-          "key": "system.price.value",
-          "mode": 2,
-          "value": "40000",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.items.bladeOfMedusa,postActiveEffects",
-          "priority": 20
-        },
-        {
-          "key": "system.unidentified.description",
-          "mode": 5,
-          "value": "@item.description.value",
-          "priority": 10
-        },
-        {
-          "key": "system.unidentified.name",
-          "mode": 5,
-          "value": "@item.name",
-          "priority": 10
-        }
-      ],
+        "magical": true
+      },
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "origin": null,
@@ -451,9 +581,7 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "enableCondition": "",
@@ -467,6 +595,9 @@
           "overlay": false
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!11Dlsx8vJ1utbo9Y.UFYhE7HSg6hG2bZI"
     },
     {
@@ -475,20 +606,38 @@
       "origin": null,
       "_id": "IWPgISj2oKtQVgnZ",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "macro.execute",
-          "mode": 0,
-          "value": "function.MISC.macros.items.bladeOfMedusa",
-          "priority": 20
-        }
-      ],
+      "system": {
+        "changes": [
+          {
+            "key": "macro.execute",
+            "value": "function.MISC.macros.items.bladeOfMedusa",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "mPt0wLhXkT5HKfda",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -497,9 +646,7 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "disableCondition": "",
@@ -513,6 +660,9 @@
           "overlay": false
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!11Dlsx8vJ1utbo9Y.IWPgISj2oKtQVgnZ"
     },
     {
@@ -522,20 +672,38 @@
       "transfer": false,
       "_id": "MVEvKNcsNOPM7lgp",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.midi-qol.OverTime",
-          "mode": 0,
-          "value": "turn=end, label=Blade of Medusa Effect, saveAbility=con, saveDC=15, saveMagic=true, saveCount=3-, failCount=3-function.MISC.macros.items.bladeOfMedusa",
-          "priority": 20
-        }
-      ],
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.OverTime",
+            "value": "turn=end, label=Blade of Medusa Effect, saveAbility=con, saveDC=15, saveMagic=true, saveCount=3-, failCount=3-function.MISC.macros.items.bladeOfMedusa",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "7r38Bja2TqBdmnuq",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -545,9 +713,7 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "enableCondition": "",
@@ -565,6 +731,9 @@
           "overlay": false
         }
       },
+      "showIcon": 2,
+      "start": null,
+      "folder": null,
       "_key": "!items.effects!11Dlsx8vJ1utbo9Y.MVEvKNcsNOPM7lgp"
     }
   ],

@@ -3,7 +3,7 @@
 // Read First!!!!
 // Adds a reaction active effect, that effect will trigger a reaction when owner is hit to allow him
 // to switch places with a selected Star Spawn target.
-// v1.0.0
+// v1.0.1
 // Dependencies:
 //  - DAE
 //  - MidiQOL "on use" actor macro [preTargeting],[tpr.isHit]
@@ -81,8 +81,8 @@ export async function bendSpace({ speaker, actor, token, character, item, args, 
  * The user is prompted to select an eligible Star Spawn target within 60 feet to switch places with.
  *
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
- * @param {Token5e} token - The token associated with the actor owner of the Bend Space item.
- * @param {Item5e} sourceItem The Bend Space item.
+ * @param {Token} token - The token associated with the actor owner of the Bend Space item.
+ * @param {Item} sourceItem The Bend Space item.
  *
  * @returns {Promise<boolean>} true if all requirements are fulfilled, false otherwise.
  */
@@ -137,9 +137,10 @@ async function handleOnUsePreTargeting(workflow, token, sourceItem) {
  * which is hit instead.
  *
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
- * @param {Item5e} sourceItem - The Bend Space item.
+ * @param {Item} sourceItem - The Bend Space item.
  * @param {Promise<object>} thirdPartyReactionResult - The third party reaction result.
  * @param {boolean} debug - Flag to indicate if debug mode is active.
+ * @returns {Promise<void>} A promise that resolves when the operation is complete.
  */
 async function handleTargetOnUseIsHitPost(workflow, sourceItem, thirdPartyReactionResult, debug) {
   if (debug) {
@@ -150,10 +151,10 @@ async function handleTargetOnUseIsHitPost(workflow, sourceItem, thirdPartyReacti
   }
 
   const sourceActor = sourceItem.actor;
-  const targetToken = workflow.hitTargets.first();
+  const target = workflow.hitTargets.first();
 
-  if (!sourceActor || !targetToken) {
-    console.error(`${DEFAULT_ITEM_NAME} | Missing sourceActor or targetToken`, { sourceActor, targetToken });
+  if (!sourceActor || !target) {
+    console.error(`${DEFAULT_ITEM_NAME} | Missing sourceActor or target`, { sourceActor, target });
     return;
   }
 
@@ -170,12 +171,12 @@ async function handleTargetOnUseIsHitPost(workflow, sourceItem, thirdPartyReacti
   }
 
   // Change target
-  workflow.targets.delete(targetToken);
+  workflow.targets.delete(target);
   workflow.targets.add(selectedStarSpawnToken);
-  if (workflow.hitTargets.delete(targetToken)) {
+  if (workflow.hitTargets.delete(target)) {
     workflow.hitTargets.add(selectedStarSpawnToken);
   }
-  if (workflow.hitTargetsEC.delete(targetToken)) {
+  if (workflow.hitTargetsEC.delete(target)) {
     workflow.hitTargetsEC.add(selectedStarSpawnToken);
   }
 
@@ -191,7 +192,8 @@ async function handleTargetOnUseIsHitPost(workflow, sourceItem, thirdPartyReacti
   workflow.processCriticalFlags();
 
   // Keep previous data because displayTargets clear the current data
-  const previousHitData = workflow.hitDisplayData[targetToken.document.uuid] ?? {};
+  // TODO revise after MidiQOL 14.9+
+  const previousHitData = workflow.hitDisplayData[target.uuid ?? target.document?.uuid] ?? {};
 
   // Display new target
   await workflow.displayHitTargets(whisperAttackCard);
@@ -247,6 +249,7 @@ async function handleTargetOnUseIsHitPost(workflow, sourceItem, thirdPartyReacti
   await swapPlaces(targetToken, selectedStarSpawnToken);
 
   // Update current target selection
+  // TODO patch for token document for 14.7+
   const targetIds = workflow.targets.map((t) => t.id);
   canvas.tokens?.setTargets(targetIds);
 
@@ -262,25 +265,32 @@ async function handleTargetOnUseIsHitPost(workflow, sourceItem, thirdPartyReacti
 
 /**
  * Swaps the position of two tokens by teleportation and uses Sequencer for effects if it is available.
- * @param {Token5e} sourceToken - Source token to swap.
- * @param {Token5e} destinationToken - Destination token to swap.
+ * @param {Token|TokenDocument} sourceToken - Source token or document to swap.
+ * @param {Token|TokenDocument} destinationToken - Destination token or document to swap.
+ * @returns {Promise<void>} A promise that resolves when the operation is complete.
  */
 async function swapPlaces(sourceToken, destinationToken) {
-  const sourcePos = { x: sourceToken.x, y: sourceToken.y, elevation: sourceToken.elevation };
-  const destinationPos = { x: destinationToken.x, y: destinationToken.y, elevation: destinationToken.elevation };
+  const sourceTokenDoc = sourceToken instanceof TokenDocument ? sourceToken : sourceToken?.document;
+  const destinationTokenDoc = destinationToken instanceof TokenDocument ? destinationToken : destinationToken?.document;
+  const sourcePos = { x: sourceTokenDoc.x, y: sourceTokenDoc.y, elevation: sourceTokenDoc.elevation };
+  const destinationPos = {
+    x: destinationTokenDoc.x,
+    y: destinationTokenDoc.y,
+    elevation: destinationTokenDoc.elevation,
+  };
 
   if (game.modules.get("sequencer")?.active && foundry.utils.hasProperty(Sequencer.Database.entries, "jb2a")) {
     // prettier-ignore
     await new Sequence()
       .effect()
-        .copySprite(sourceToken)
+        .copySprite(sourceTokenDoc)
         .fadeIn(50)
         .duration(550)
         .fadeOut(250)
         .filter("Blur")
         .elevation(0)
       .effect()
-        .copySprite(destinationToken)
+        .copySprite(destinationTokenDoc)
         .fadeIn(50)
         .duration(550)
         .fadeOut(250)
@@ -288,31 +298,31 @@ async function swapPlaces(sourceToken, destinationToken) {
         .elevation(0)
       .effect()
         .file("jb2a.teleport.01.blue")
-        .atLocation(sourceToken)
+        .atLocation(sourceTokenDoc)
         .elevation(0)
       .effect()
         .file("jb2a.teleport.01.blue")
-        .atLocation(destinationToken)
+        .atLocation(destinationTokenDoc)
         .elevation(0)
         .wait(100)
         .play();
 
-    await MidiQOL.moveToken(sourceToken, destinationPos, { teleport: true, ignoreTokens: true });
-    await MidiQOL.moveToken(destinationToken, sourcePos, { teleport: true, ignoreTokens: true });
+    await MidiQOL.moveToken(sourceTokenDoc, destinationPos, { teleport: true, ignoreTokens: true });
+    await MidiQOL.moveToken(destinationTokenDoc, sourcePos, { teleport: true, ignoreTokens: true });
 
     // prettier-ignore
     await new Sequence()
       .effect()
         .file("jb2a.teleport.01.blue")
-        .atLocation(sourceToken)
+        .atLocation(sourceTokenDoc)
         .scaleToObject()
       .effect()
         .file("jb2a.teleport.01.blue")
-        .atLocation(destinationToken)
+        .atLocation(destinationTokenDoc)
         .scaleToObject()
       .play();
   } else {
-    await MidiQOL.moveToken(sourceToken, destinationPos, { teleport: true, ignoreTokens: true });
-    await MidiQOL.moveToken(destinationToken, sourcePos, { teleport: true, ignoreTokens: true });
+    await MidiQOL.moveToken(sourceTokenDoc, destinationPos, { teleport: true, ignoreTokens: true });
+    await MidiQOL.moveToken(destinationTokenDoc, sourcePos, { teleport: true, ignoreTokens: true });
   }
 }

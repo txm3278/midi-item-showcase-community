@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Tasha's Mind Whip
 // Applies an effect that prevents taking a Reaction on targets that failed their save in addition of damage.
-// v2.0.0
+// v2.0.1
 // Author: Elwin#1410 based on MotoMoto
 // Dependencies:
 //  - DAE [each]
@@ -30,7 +30,7 @@ const DEFAULT_ITEM_NAME = "Tasha's Mind Whip";
  * @returns {boolean} True if the requirements are met, false otherwise.
  */
 function checkDependencies() {
-  const dependencies = ['dae', 'midi-qol'];
+  const dependencies = ["dae", "midi-qol"];
   if (!requirementsSatisfied(DEFAULT_ITEM_NAME, dependencies)) {
     return false;
   }
@@ -68,15 +68,15 @@ export async function tashasMindWhip({ speaker, actor, token, character, item, a
     console.warn(
       DEFAULT_ITEM_NAME,
       { phase: args[0].tag ? `${args[0].tag}-${args[0].macroPass}` : args[0] },
-      arguments
+      arguments,
     );
   }
 
-  if (args[0].tag === 'OnUse' && args[0].macroPass === 'prePreambleComplete') {
+  if (args[0].tag === "OnUse" && args[0].macroPass === "prePreambleComplete") {
     handleOnUsePrePreambleComplete(workflow);
-  } else if (args[0].tag === 'OnUse' && args[0].macroPass === 'postActiveEffects') {
+  } else if (args[0].tag === "OnUse" && args[0].macroPass === "postActiveEffects") {
     await handleOnUsePostActiveEffects(workflow);
-  } else if (args[0] === 'each') {
+  } else if (args[0] === "each") {
     const effectImage = scope.effect.img;
     const tokenName = MidiQOL.getTokenPlayerName(token);
     await foundry.applications.api.DialogV2.prompt({
@@ -117,6 +117,7 @@ function handleOnUsePrePreambleComplete(workflow) {
  * This allows to keep it until the end of the target's next turn.
  *
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
 async function handleOnUsePostActiveEffects(workflow) {
   if (!workflow.effectTargets?.size) {
@@ -130,9 +131,9 @@ async function handleOnUsePostActiveEffects(workflow) {
     }
     const data = {
       actorUuid: target.actor.uuid,
-      updates: [{ _id: reactionEffect.id, 'flags.dae.specialDuration': [] }],
+      updates: [{ _id: reactionEffect.id, "flags.dae.specialDuration": [] }],
     };
     // Note: we use socketlib directly otherwise MidiQOL prompts a warning
-    await socketlib?.modules.get('midi-qol')?.executeAsGM('updateEffects', data);
+    await socketlib?.modules.get("midi-qol")?.executeAsGM("updateEffects", data);
   }
 }

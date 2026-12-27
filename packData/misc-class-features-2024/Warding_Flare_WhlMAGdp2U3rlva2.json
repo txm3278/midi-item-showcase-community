@@ -60,18 +60,21 @@
           "spellSlot": true
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "concentration": false,
           "value": "",
           "units": "inst",
           "special": "",
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
             "_id": "e1u1zpuhx3zGKDTL",
+            "uuid": null,
             "level": {}
           }
         ],
@@ -89,7 +92,8 @@
             "size": "",
             "width": "",
             "height": "",
-            "units": "ft"
+            "units": "ft",
+            "stationary": false
           },
           "affects": {
             "count": "1",
@@ -134,17 +138,22 @@
           "toggleEffect": false,
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
           "forceDamageDialog": "default",
           "otherActivityAsParentType": true,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "useConditionReason": "",
         "macroData": {
@@ -166,6 +175,7 @@
           "rollAs": "target"
         },
         "otherActivityId": "none",
+        "img": "",
         "visibility": {
           "level": {
             "min": null,
@@ -176,7 +186,33 @@
           "requireIdentification": false,
           "requireMagic": false
         },
+        "behaviors": [],
         "flags": {},
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true
       }
     },
@@ -187,7 +223,7 @@
       "repeatable": false,
       "items": []
     },
-    "advancement": []
+    "advancement": {}
   },
   "effects": [
     {
@@ -196,24 +232,11 @@
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "disabled": false,
       "_id": "jPLrgv9929fkXzIz",
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.wardingFlare,tpr.isPreAttacked|triggerSource=attacker;canSee=true;post=true",
-          "priority": 20
-        },
-        {
-          "key": "macro.execute",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.wardingFlare",
-          "priority": 20
-        }
-      ],
       "description": "",
       "transfer": true,
       "statuses": [],
@@ -247,9 +270,7 @@
           "statuses": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -258,8 +279,46 @@
       "tint": "#ffffff",
       "img": "icons/magic/light/explosion-star-glow-yellow.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.classFeatures.wardingFlare,tpr.isPreAttacked|triggerSource=attacker;canSee=true;post=true",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "gWUsqOx6uBCguVhW",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "macro.execute",
+            "value": "function.MISC.macros.classFeatures.wardingFlare",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "3tTbfiQgdeMHdCzG",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!WhlMAGdp2U3rlva2.jPLrgv9929fkXzIz"
     },
     {
@@ -269,20 +328,38 @@
       "transfer": false,
       "_id": "e1u1zpuhx3zGKDTL",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.midi-qol.disadvantage.attack.all",
-          "mode": 0,
-          "value": "true",
-          "priority": 20
-        }
-      ],
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.disadvantage.attack.all",
+            "value": true,
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "8TofKEufB3Us62CZ",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "turnEnd"
+        "expiry": "turnEnd",
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -290,9 +367,7 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "enableCondition": "",
@@ -312,6 +387,9 @@
           "overlay": false
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!WhlMAGdp2U3rlva2.e1u1zpuhx3zGKDTL"
     }
   ],

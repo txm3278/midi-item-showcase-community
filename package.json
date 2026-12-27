@@ -8,7 +8,8 @@
     "build": "vite build",
     "buildCompendiums": "node packData/packData.mjs",
     "extractPack": "node packData/unpackData.mjs",
-    "transform:v14": "node scripts/transform-v14.mjs"
+    "transform:v14": "node scripts/transform-v14.mjs",
+    "transform:self": "node scripts/transform-self.mjs"
   },
   "repository": {
     "type": "git",

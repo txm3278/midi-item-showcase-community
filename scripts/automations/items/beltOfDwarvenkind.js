@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Author: Elwin#1410
 // Gives Dwarven like traits to the owner and evaluates each day art dawn if the wearer grows a beard.
-// v1.0.1
+// v1.0.2
 // Dependencies:
 //  - DAE [on],[init]
 //  - MidiQOL "on use" item macro, [postActiveEffects]
@@ -88,7 +88,7 @@ export async function beltOfDwarvenkind({ speaker, actor, token, character, item
  * @param {Item} sourceItem - The Belt of Dwarvenkind item.
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
  * @param {boolean} debug - Flag to indicate debug mode.
- * @returns {Promise<void>}
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
 async function handleOnUsePostActiveEffects(actor, sourceItem, workflow, debug) {
   const beardCheckResult = workflow.utilityRoll?.total ?? 0;
@@ -119,7 +119,7 @@ async function handleOnUsePostActiveEffects(actor, sourceItem, workflow, debug) 
  * @param {object} options - Configuration options passed from the requesting client
  *                           that initiated the time change workflow.
  * @param {string} userId - The id of the user who advanced or altered the time.
- * @returns {Promise<void>}
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
 async function onUpdateWorldTime(sourceItem, debug, worldTime, deltaTime, options, userId) {
   if (debug) {

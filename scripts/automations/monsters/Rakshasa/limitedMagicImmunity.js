@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Limited Magic Immunity
 // Gives advantage to saves against magic and spells of 6th level and lower don't effect the owner.
-// v1.3.0
+// v1.3.1
 // Author: thatlonelybugbear and Elwin
 // Dependencies:
 //  - DAE
@@ -95,10 +95,12 @@ export async function limitedMagicImmunity({ speaker, actor, token, character, i
     scope.rolledActivity.actionType !== "heal"
   ) {
     const targetedToken = token;
+    const targetedTokenUuid = targetedToken?.uuid ?? targetedToken?.document?.uuid;
     if (workflow.targets.size === 1) {
       workflow.aborted = true;
     } else {
-      const targetIds = game.user?.targets.filter((t) => t !== targetedToken).map((t) => t.id);
+      // TODO patch for MidiQOL 14.9+
+      const targetIds = game.user?.targets.filter((t) => (t.uuid ?? t.document.uuid) !== targetedTokenUuid).map((t) => t.id);
       canvas.tokens?.setTargets(targetIds);
     }
     ui.notifications.info(`${MidiQOL.getTokenPlayerName(targetedToken)} deflects your spell!`);
@@ -106,7 +108,7 @@ export async function limitedMagicImmunity({ speaker, actor, token, character, i
       content: getRandomTaunt(),
       speaker: ChatMessage.getSpeaker({
         alias: MidiQOL.getTokenPlayerName(targetedToken),
-        token: targetedToken?.document,
+        token: targetedToken instanceof TokenDocument ? targetedToken : targetedToken?.document,
       }),
     });
   }

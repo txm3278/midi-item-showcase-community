@@ -25,7 +25,6 @@
     },
     "attunement": "required",
     "equipped": false,
-    "rarity": "rare",
     "identified": true,
     "cover": null,
     "range": {
@@ -48,6 +47,7 @@
         "denomination": 0,
         "bonus": "",
         "types": [],
+        "modifiers": [],
         "scaling": {
           "number": 1
         }
@@ -62,6 +62,7 @@
         "types": [
           "radiant"
         ],
+        "modifiers": [],
         "scaling": {
           "number": 1
         }
@@ -90,7 +91,7 @@
       "baseItem": "longsword"
     },
     "container": null,
-    "magicalBonus": 2,
+    "magicalBonus": "2",
     "identifier": "sun-blade",
     "mastery": "",
     "activities": {
@@ -112,12 +113,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": "Adjust the light radius"
+          "chatFlavor": "Adjust the light radius",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -129,7 +132,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -176,6 +180,9 @@
           "otherActivityCompatible": false,
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -188,29 +195,62 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "name": "Adjust Light Radius",
-        "flags": {},
+        "img": "",
         "visibility": {
-          "level": {},
+          "requireMagic": true,
+          "level": {
+            "min": null,
+            "max": null
+          },
+          "identifier": "",
           "requireAttunement": false,
-          "requireIdentification": false,
-          "requireMagic": false
+          "requireIdentification": false
         },
+        "otherActivityId": "",
+        "behaviors": [],
+        "flags": {},
         "useConditionReason": "",
-        "otherActivityId": null,
         "isOverTimeFlag": false,
         "overTimeProperties": {
           "saveRemoves": true,
           "rollAs": "target",
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
+        },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
         },
         "otherActivityAsParentType": true
       },
@@ -232,12 +272,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -248,7 +290,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -306,6 +349,9 @@
           "identifier": "attack",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -319,18 +365,22 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "attackMode": "oneHanded",
         "ammunition": "",
         "otherActivityId": "RZXnbNx7y4NTwGuf",
         "otherActivityUuid": "",
         "name": "Attack",
+        "img": "",
+        "behaviors": [],
         "flags": {},
         "visibility": {
           "level": {},
@@ -346,8 +396,34 @@
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
         },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true,
         "attackRollPerTarget": "default",
+        "ammunitionPerTarget": "default",
         "fumbleThreshold": 1
       },
       "jLK9m3Up8y0pwVup": {
@@ -368,12 +444,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": "Activate/deactivate the blade"
+          "chatFlavor": "Activate/deactivate the blade",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
@@ -386,23 +464,25 @@
               "activity": [],
               "effect": [],
               "item": []
-            }
+            },
+            "uuid": null
           }
         ],
         "range": {
-          "override": false,
+          "override": true,
           "units": "self"
         },
         "target": {
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
             "count": "",
-            "type": ""
+            "type": "self"
           },
           "override": false,
           "prompt": false
@@ -445,6 +525,9 @@
           "identifier": "activate-deactivate-blade",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -458,29 +541,62 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "name": "Activate/Deactivate Blade",
+        "img": "",
         "useConditionReason": "The sword must be equipped and attuned to activate the blade",
-        "flags": {},
         "visibility": {
-          "level": {},
+          "requireMagic": true,
+          "level": {
+            "min": null,
+            "max": null
+          },
+          "identifier": "",
           "requireAttunement": false,
-          "requireIdentification": false,
-          "requireMagic": false
+          "requireIdentification": false
         },
-        "otherActivityId": null,
+        "otherActivityId": "",
+        "behaviors": [],
+        "flags": {},
         "isOverTimeFlag": false,
         "overTimeProperties": {
           "saveRemoves": true,
           "rollAs": "target",
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
+        },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
         }
       },
       "RZXnbNx7y4NTwGuf": {
@@ -501,12 +617,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": "You deal extra damage on undead creatures"
+          "chatFlavor": "You deal extra damage on undead creatures",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "range": {
@@ -517,7 +635,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -550,6 +669,7 @@
               "types": [
                 "radiant"
               ],
+              "modifiers": [],
               "scaling": {
                 "number": 1
               }
@@ -581,6 +701,9 @@
           "identifier": "damage-vs-undead",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -593,14 +716,18 @@
           "chooseEffects": false,
           "toggleEffect": false,
           "ignoreFullCover": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "name": "Damage vs Undead",
+        "img": "",
+        "behaviors": [],
         "flags": {},
         "visibility": {
           "level": {},
@@ -616,9 +743,37 @@
           "rollAs": "target",
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
+        },
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
         }
       }
     },
+    "rarities": [
+      "rare"
+    ],
     "attuned": false,
     "crew": {
       "value": []
@@ -641,7 +796,7 @@
       "itemCondition": "",
       "otherCondition": "",
       "effectCondition": "",
-      "onUseMacroName": "[preTargeting]ItemMacro,[preItemRoll]function.elwinHelpers.disableManualEnchantmentPlacingOnUsePreItemRoll,[postActiveEffects]ItemMacro",
+      "onUseMacroName": "[preTargeting]function.MISC.macros.items.sunBlade,[preItemRoll]function.elwinHelpers.disableManualEnchantmentPlacingOnUsePreItemRoll,[postActiveEffects]function.MISC.macros.items.sunBlade",
       "AoETargetType": "any",
       "autoTarget": "default",
       "reactionCondition": ""
@@ -662,31 +817,7 @@
       "idv": false,
       "ida": false
     },
-    "dae": {
-      "macro": {
-        "name": "Sun Blade",
-        "img": "https://www.dndbeyond.com/avatars/18/886/636381750087410566.jpeg",
-        "type": "script",
-        "scope": "global",
-        "command": "\nconst params = {speaker, actor, token, character, item, args, scope};\nif (typeof args[0] !== \"string\") {\n  params.workflow = workflow;\n  params.options = options;\n}\nreturn await MISC.macros.items.sunBlade(params);\n",
-        "author": "9QqTZMFq1dhCIYAR",
-        "ownership": {
-          "default": 3
-        },
-        "_id": null,
-        "folder": null,
-        "sort": 0,
-        "flags": {},
-        "_stats": {
-          "systemId": null,
-          "systemVersion": null,
-          "coreVersion": null,
-          "createdTime": null,
-          "modifiedTime": null,
-          "lastModifiedBy": null
-        }
-      }
-    },
+    "dae": {},
     "tidy5e-sheet": {
       "section": "",
       "actionSection": ""
@@ -700,52 +831,92 @@
       "origin": null,
       "_id": "SnxRN0OBcIvCkwiW",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "token.light.bright",
-          "mode": 4,
-          "value": "15",
-          "priority": 20
+      "system": {
+        "changes": [
+          {
+            "key": "token.light.bright",
+            "value": 15,
+            "priority": 20,
+            "type": "upgrade",
+            "phase": "initial",
+            "_id": "0tpH5X8TsvGHYtCf",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.dim",
+            "value": 30,
+            "priority": 20,
+            "type": "upgrade",
+            "phase": "initial",
+            "_id": "1pWOA87l54nP2QPZ",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.animation.type",
+            "value": "sunburst",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "2I2BP53vkcvqVxug",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.animation.speed",
+            "value": 1,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "56OTtZQaOFFiFuEB",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.animation.intensity",
+            "value": 1,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "O2A5JWaNAKVshvFi",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.color",
+            "value": "#a2642a",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "NefegC1s43jC6AZ8",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "token.light.alpha",
+            "value": 0.48999999999999994,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "mnLqnLLQSLhDz9zV",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "magical": true,
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
         },
-        {
-          "key": "token.light.dim",
-          "mode": 4,
-          "value": "30",
-          "priority": 20
+        "rider": {
+          "statuses": []
         },
-        {
-          "key": "token.light.animation.type",
-          "mode": 5,
-          "value": "sunburst",
-          "priority": 20
-        },
-        {
-          "key": "token.light.animation.speed",
-          "mode": 5,
-          "value": "1",
-          "priority": 20
-        },
-        {
-          "key": "token.light.animation.intensity",
-          "mode": 5,
-          "value": "1",
-          "priority": 20
-        },
-        {
-          "key": "token.light.color",
-          "mode": 5,
-          "value": "#a2642a",
-          "priority": 20
-        },
-        {
-          "key": "token.light.alpha",
-          "mode": 5,
-          "value": "0.49",
-          "priority": 20
-        }
-      ],
-      "showIcon": 2,
+        "conditions": "{}"
+      },
       "disabled": false,
       "duration": {
         "value": null,
@@ -791,11 +962,12 @@
           "statuses": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         }
       },
+      "start": null,
+      "showIcon": 2,
+      "folder": null,
       "_key": "!items.effects!bPWsI93aNpuANbJe.SnxRN0OBcIvCkwiW"
     },
     {
@@ -804,61 +976,108 @@
       "img": "icons/commodities/treasure/sceptre-jeweled-gold.webp",
       "disabled": false,
       "_id": "6CqUePYaCOnGRxYa",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.midi-item-showcase-community.sunblade-activated",
-          "mode": 5,
-          "value": "1",
-          "priority": 20
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-item-showcase-community.sunblade-activated",
+            "value": 1,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "jIW5tY04gALBhSMC",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.activities.wS5VKZ6Fe6UahYUf.midiProperties.automationOnly",
+            "value": false,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "jm1qZaM4zBpJGstO",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.activities.CzGpeaykOwsZYRqN.midiProperties.automationOnly",
+            "value": false,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "R5cxSI2E4K4oMJA2",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "name",
+            "value": "{} (Activated)",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "tevDE0efBjEgp55M",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.damage.base.number",
+            "value": 1,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "DDUM9P62Bo0Jwx6I",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.damage.base.denomination",
+            "value": 8,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "TrdfN6sE0fhKGGQ6",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.damage.versatile.number",
+            "value": 1,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "7dGeQCmaxOCWwFV9",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.damage.versatile.denomination",
+            "value": 10,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "LbW2Og32WZpR3rEa",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "rider": {
+          "activities": [],
+          "effects": [],
+          "items": []
         },
-        {
-          "key": "system.activities.wS5VKZ6Fe6UahYUf.midiProperties.automationOnly",
-          "mode": 5,
-          "value": "false",
-          "priority": 20
+        "origin": {
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "item": null,
+          "message": null
         },
-        {
-          "key": "system.activities.CzGpeaykOwsZYRqN.midiProperties.automationOnly",
-          "mode": 5,
-          "value": "false",
-          "priority": 20
-        },
-        {
-          "key": "name",
-          "mode": 5,
-          "value": "{} (Activated)",
-          "priority": 20
-        },
-        {
-          "key": "system.damage.base.number",
-          "mode": 5,
-          "value": "1",
-          "priority": 20
-        },
-        {
-          "key": "system.damage.base.denomination",
-          "mode": 5,
-          "value": "8",
-          "priority": 20
-        },
-        {
-          "key": "system.damage.versatile.number",
-          "mode": 5,
-          "value": "1",
-          "priority": 20
-        },
-        {
-          "key": "system.damage.versatile.denomination",
-          "mode": 5,
-          "value": "10",
-          "priority": 20
-        }
-      ],
+        "magical": true
+      },
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "origin": null,
@@ -896,11 +1115,12 @@
           "statuses": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!bPWsI93aNpuANbJe.6CqUePYaCOnGRxYa"
     }
   ],

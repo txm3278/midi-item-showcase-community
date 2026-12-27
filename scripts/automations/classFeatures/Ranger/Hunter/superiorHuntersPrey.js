@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Ranger - Hunter - Superior Hunter's Prey
 // Implements the optional extra damage to a seen nearby creatures of a marked target which has been dealt damage.
-// v1.0.1
+// v1.0.2
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -91,7 +91,7 @@ export async function superiorHuntersPrey({ speaker, actor, token, character, it
  * @param {Workflow} workflow - The current MidiQOL workflow.
  * @param {Item} sourceItem - The Superior Hunter's Prey feat.
  * @param {boolean} debug - Flag to indicate debug mode.
- * @return {Promise<Void>}
+ * @return {Promise<Void>} a promise that resolves when function is complete.
  */
 async function handleOnUsePostRollFinished(actor, token, workflow, sourceItem, debug) {
   if (workflow.aborted || !workflow.hitTargets?.size || !workflow.damageTotal || workflow.damageTotal < 0) {
@@ -111,7 +111,9 @@ async function handleOnUsePostRollFinished(actor, token, workflow, sourceItem, d
     return;
   }
   // Validate that damage was dealt to the marked target.
-  if (!workflow.damageList.some((d) => d.targetUuid === markedTarget.document.uuid && d.totalDamage > 0)) {
+  // TODO revise when MidiQOL 14.9+
+  const markedTargetUuid = markedTarget.uuid ?? markedTarget.document?.uuid;
+  if (!workflow.damageList.some((d) => d.targetUuid === markedTargetUuid && d.totalDamage > 0)) {
     // No damage dealt to mark target.
     if (debug) {
       console.warn(`${DEFAULT_ITEM_NAME} | No damage dealt to marked target.`, { workflow, markedTarget });

@@ -23,12 +23,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [],
         "flags": {},
@@ -41,7 +43,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -115,7 +118,12 @@
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
+          "targetMustBeSeen": false,
+          "statuses": []
         },
         "isOverTimeFlag": false,
         "overTimeProperties": {
@@ -126,7 +134,34 @@
         },
         "otherActivityId": "none",
         "otherActivityAsParentType": true,
-        "name": "Beard Check"
+        "name": "Beard Check",
+        "img": "",
+        "behaviors": [],
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        }
       }
     },
     "uses": {
@@ -159,13 +194,11 @@
       "value": 4000,
       "denomination": "gp"
     },
-    "rarity": "rare",
     "attunement": "required",
     "attuned": false,
     "equipped": false,
     "armor": {
       "value": null,
-      "magicalBonus": null,
       "dex": null
     },
     "cover": null,
@@ -186,75 +219,128 @@
     "proficient": null,
     "crew": {
       "value": []
-    }
+    },
+    "rarities": [
+      "rare"
+    ]
   },
   "effects": [
     {
       "name": "Dwarvenkind Benefits",
       "img": "systems/dnd5e/icons/svg/items/race.svg",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "system.traits.languages.value",
-          "mode": 2,
-          "value": "dwarvish",
-          "priority": 20
+      "system": {
+        "changes": [
+          {
+            "key": "system.traits.languages.value",
+            "value": "dwarvish",
+            "priority": 20,
+            "type": "add",
+            "phase": "initial",
+            "_id": "l9H90FG7i0xkS5Do",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.abilities.con.value",
+            "value": "clamp(20 - @abilities.con.value, 0, 2)",
+            "priority": 20,
+            "type": "add",
+            "phase": "initial",
+            "_id": "9JkBPhDQ7MjImYra",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.attributes.senses.range.darkvision",
+            "value": 60,
+            "priority": 40,
+            "type": "upgrade",
+            "phase": "initial",
+            "_id": "pjuILnPtxrZSBYsK",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "system.traits.dr.value",
+            "value": "poison",
+            "priority": 20,
+            "type": "add",
+            "phase": "initial",
+            "_id": "ey43lISAHzMPFNp7",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.optional.beltOfDwarvenKind.skill.per",
+            "value": "reroll-kh",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "6USujKz9U7JQcM2t",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.optional.beltOfDwarvenKind.count",
+            "value": "every",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "si9uQQYNLyShkO7z",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.optional.beltOfDwarvenKind.label",
+            "value": "Persuading a Dwarf? (Advantage)",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "U8ZtJEEpmpxMnLZm",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.midi-qol.optional.beltOfDwarvenKind.displayBonusRolls",
+            "value": false,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "qL67qGvlVAGPjwEj",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "flags.chris-premades.CR.poisoned",
+            "value": true,
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "KUwYK6wY99GPyMIX",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "magical": true,
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
         },
-        {
-          "key": "system.abilities.con.value",
-          "mode": 2,
-          "value": "clamp(20 - @abilities.con.value, 0, 2)",
-          "priority": 20
+        "rider": {
+          "statuses": []
         },
-        {
-          "key": "system.attributes.senses.range.darkvision",
-          "mode": 4,
-          "value": "60",
-          "priority": 40
-        },
-        {
-          "key": "system.traits.dr.value",
-          "mode": 2,
-          "value": "poison",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.optional.beltOfDwarvenKind.skill.per",
-          "mode": 5,
-          "value": "reroll-kh",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.optional.beltOfDwarvenKind.count",
-          "mode": 5,
-          "value": "every",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.optional.beltOfDwarvenKind.label",
-          "mode": 5,
-          "value": "Persuading a Dwarf? (Advantage)",
-          "priority": 20
-        },
-        {
-          "key": "flags.midi-qol.optional.beltOfDwarvenKind.displayBonusRolls",
-          "mode": 5,
-          "value": "false",
-          "priority": 20
-        },
-        {
-          "key": "flags.chris-premades.CR.poisoned",
-          "mode": 5,
-          "value": "true",
-          "priority": 20
-        }
-      ],
+        "conditions": "{}"
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "<div class=\"def-block\"><p><strong>Dwarvish.</strong> You know Dwarvish.</p><p><strong>Friend of Dwarvenkind.</strong> You have Advantage on Charisma (Persuasion) checks made to interact with dwarves and duergar.</p><p><strong>Toughness.</strong> Your Constitution increases by 2, to a maximum of 20.</p><p>If you aren’t a dwarf or duergar, you gain the following additional benefits while wearing the belt:</p><div class=\"def-block\"><p><strong>Darkvision.</strong> You have Darkvision with a range of 60 feet.</p><p><strong>Resilience.</strong> You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition.</p></div></div>",
       "origin": null,
@@ -264,9 +350,7 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "disableCondition": "",
@@ -281,6 +365,9 @@
         }
       },
       "_id": "HNruvcSEl25DRvjj",
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!IBVoLgt58DazMpLa.HNruvcSEl25DRvjj"
     }
   ],

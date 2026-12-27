@@ -5,7 +5,7 @@
 // it also handles applying Pisonic Strike when the requiements are met. Finally handles a third party reaction effect, 
 // that effect will trigger a reaction by the Fighter when the fighter or a creature he can see within range 
 // is damaged to allow him to use the feature to reduce the target's damage instead.
-// v1.0.0
+// v1.0.1
 // Dependencies:
 //  - DAE
 //  - Times Up
@@ -164,7 +164,7 @@ async function handleOnUseProtectiveFieldPostActiveEffects(workflow) {
  * @param {Activity} usedActivity - The activity that was used.
  * @param {Item} sourceItem - The Psionic Power item.
  * @param {boolean} debug - Flag to indicate debug mode.
- * @returns
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
 async function handleOnUsePsionicStrikePostRollFinished(workflow, actor, usedActivity, sourceItem, debug) {
   if (
@@ -198,9 +198,12 @@ async function handleOnUsePsionicStrikePostRollFinished(workflow, actor, usedAct
   if (!usePsionicStrike) {
     return;
   }
+  // TODO revise when MidiQOL 14.9+
+  const target = workflow.hitTargets.first();
+  const targetUuid = target.uuid ?? target.document?.uuid;
   const config = {
     midiOptions: {
-      targetUuids: [workflow.hitTargets.first().document.uuid],
+      targetUuids: [targetUuid],
     },
   };
   const result = MidiQOL.completeActivityUse(psionicStrikeActivity, config);

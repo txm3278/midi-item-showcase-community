@@ -31,7 +31,7 @@
     "requirements": "Fighter 1, Champion 10, Paladin 2",
     "activities": {},
     "identifier": "fighting-style-great-weapon-fighting",
-    "advancement": [],
+    "advancement": {},
     "enchant": {},
     "prerequisites": {
       "level": null,
@@ -45,21 +45,14 @@
   "effects": [
     {
       "name": "Fighting Style: Great Weapon Fighting",
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "ItemMacro,preDamageRollConfig",
-          "priority": 150
-        }
-      ],
       "transfer": true,
       "_id": "HfS4s63NmLcWZLzu",
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "origin": null,
@@ -97,9 +90,7 @@
           "statuses": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -108,40 +99,42 @@
       "tint": "#ffffff",
       "img": "icons/skills/melee/strike-sword-steel-yellow.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.features.greatWeaponFighting,preDamageRollConfig",
+            "priority": 150,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "0oEMj3lDIJ72hXns",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!I7adOmu8cw7m9uIQ.HfS4s63NmLcWZLzu"
     }
   ],
   "flags": {
     "core": {},
-    "dae": {
-      "macro": {
-        "name": "Fighting Style: Great Weapon Fighting",
-        "img": "icons/skills/melee/strike-sword-steel-yellow.webp",
-        "type": "script",
-        "scope": "global",
-        "command": "\nconst params = {speaker, actor, token, character, item, args, scope};\nif (typeof args[0] !== \"string\") {\n  params.workflow = workflow;\n  params.options = options;\n}\nreturn await MISC.macros.features.greatWeaponFighting(params);\n",
-        "author": "9QqTZMFq1dhCIYAR",
-        "ownership": {
-          "default": 3
-        },
-        "_id": null,
-        "folder": null,
-        "sort": 0,
-        "flags": {},
-        "_stats": {
-          "systemId": "dnd5e",
-          "systemVersion": "4.3.6",
-          "coreVersion": "12.331",
-          "createdTime": null,
-          "modifiedTime": null,
-          "lastModifiedBy": null,
-          "compendiumSource": null,
-          "duplicateSource": null
-        }
-      }
-    },
+    "dae": {},
     "midiProperties": {
       "confirmTargets": "default",
       "autoFailFriendly": false,
@@ -168,12 +161,7 @@
       "rollAttackPerTarget": "default",
       "removeAttackDamageButtons": "default"
     },
-    "dnd5e": {
-      "riders": {
-        "activity": [],
-        "effect": []
-      }
-    },
+    "dnd5e": {},
     "walledtemplates": {
       "wallsBlock": "globalDefault",
       "wallRestriction": "globalDefault",

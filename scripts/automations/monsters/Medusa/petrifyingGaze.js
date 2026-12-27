@@ -2,7 +2,7 @@
 // Author: Elwin#1410
 // Read First!!!!
 // Applies the proper AE depending on the save result.
-// v1.2.1
+// v1.2.2
 // Dependencies:
 //  - DAE [off]
 //  - Times up (if Foundry version < v14)
@@ -24,23 +24,35 @@
 //   activity with the current actor as the target.
 // ###################################################################################################
 
-export async function petrifyingGaze({ speaker, actor, token, character, item, args, scope, workflow, options }) {
-  // Default name of the feature
-  const DEFAULT_ITEM_NAME = "Petrifying Gaze";
-  const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
+// Default name of the feature
+const DEFAULT_ITEM_NAME = "Petrifying Gaze";
 
-  if (!foundry.utils.isNewerVersion(globalThis?.elwinHelpers?.version ?? "1.1", "3.5")) {
+/**
+ * Validates if the required dependencies are met.
+ *
+ * @returns {boolean} True if the requirements are met, false otherwise.
+ */
+function checkDependencies() {
+  if (foundry.utils.isNewerVersion("3.5.11", globalThis?.elwinHelpers?.version ?? "1.1")) {
     const errorMsg = `${DEFAULT_ITEM_NAME} | ${game.i18n.localize("midi-item-showcase-community.ElwinHelpersRequired")}`;
     ui.notifications.error(errorMsg);
-    return;
+    return false;
   }
   const dependencies = ["dae", "midi-qol"];
   if (game.release.generation < 14) {
     dependencies.push("times-up");
   }
   if (!elwinHelpers.requirementsSatisfied(DEFAULT_ITEM_NAME, dependencies)) {
+    return false;
+  }
+  return true;
+}
+
+export async function petrifyingGaze({ speaker, actor, token, character, item, args, scope, workflow, options }) {
+  if (!checkDependencies()) {
     return;
   }
+  const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
 
   if (debug) {
     console.warn(
@@ -61,7 +73,7 @@ export async function petrifyingGaze({ speaker, actor, token, character, item, a
           // Already petrified no need to add 'Petrifying Gaze - Effect' or petrified status
           continue;
         }
-        if (elwinHelpers.getRules(scope.rolledItem) === "legacy" && failedSavedBy5(workflow, targetToken)) {
+        if (elwinHelpers.getRules(scope.rolledActivity) === "legacy" && failedSavedBy5(workflow, targetToken)) {
           const effectData = (await ActiveEffect.implementation.fromStatusEffect("petrified")).toObject();
           effectData.origin = scope.macroItem.uuid;
           await MidiQOL.createEffects({
@@ -144,9 +156,10 @@ export async function petrifyingGaze({ speaker, actor, token, character, item, a
       return;
     }
 
+    // TODO revise after MidiQOL 14.9+
     const usage = {
       midiOptions: {
-        targetUuids: [token.document?.uuid],
+        targetUuids: [token.uuid ?? token.document?.uuid],
         workflowOptions: { targetConfirmation: "none" },
       },
     };
@@ -159,118 +172,117 @@ export async function petrifyingGaze({ speaker, actor, token, character, item, a
 
     await MidiQOL.socket().executeAsUser("completeActivityUse", player.id, data);
   }
+}
 
-  /**
-   * Returns true if the at least one target failed its save by 5 or more.
-   * @param {MidiQOL.Workflow} currentWorkflow - The current midi-qol workflow.
-   * @param {Token5e} targetToken - The target for which to validate save.
-   * @returns {boolean} true if save failed by 5 or more.
-   */
-  function failedSavedBy5(currentWorkflow, targetToken) {
-    const total = currentWorkflow.tokenSaves[targetToken.document?.uuid]?.total ?? -1;
-    return total < (currentWorkflow.saveDC ?? 14) - 5;
-  }
+/**
+ * Returns true if the at least one target failed its save by 5 or more.
+ * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
+ * @param {Token|TokenDocument} targetToken - The target for which to validate save.
+ * @returns {boolean} true if save failed by 5 or more.
+ */
+function failedSavedBy5(workflow, targetToken) {
+  const total = workflow.tokenSaves[targetToken.uuid ?? targetToken.document?.uuid]?.total ?? -1;
+  return total < (workflow.saveDC ?? 14) - 5;
+}
 
-  /**
-   * Returns true if an existing effect has an higher potency.
-   * @param {MidiQOL.Workflow} currentWorkflow - The current midi-qol workflow.
-   * @param {Token5e} targetToken - The target for which to validate effects.
-   * @returns Promise<{boolean}> true if a gaze effect having an higher or equal potency than the one to be applied exists.
-   */
-  async function alreadyHasEffectWithHigherPotency(currentWorkflow, targetToken) {
-    // Find existing effects ending at same time or starting at same time having higher or equal potency than the current one.
-    const gazePotency = currentWorkflow.saveDC;
-    return (await getExistingEffectsWithPotency(currentWorkflow, targetToken)).some(
-      (data) => data.gazePotency >= gazePotency,
-    );
-  }
+/**
+ * Returns true if an existing effect has an higher potency.
+ * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
+ * @param {Token5e} targetToken - The target for which to validate effects.
+ * @returns Promise<{boolean}> true if a gaze effect having an higher or equal potency than the one to be applied exists.
+ */
+async function alreadyHasEffectWithHigherPotency(workflow, targetToken) {
+  // Find existing effects ending at same time or starting at same time having higher or equal potency than the current one.
+  const gazePotency = workflow.saveDC;
+  return (await getExistingEffectsWithPotency(workflow, targetToken)).some((data) => data.gazePotency >= gazePotency);
+}
 
-  /**
-   * Returns existing effects having a lower potency.
-   * @param {MidiQOL.Workflow} currentWorkflow - The current midi-qol workflow.
-   * @param {Token5e} targetToken - The target for which to fetch effects.
-   * @returns Promise<{ActiveEffect[]}> existing active effects having a lower potency than the one to be applied.
-   */
-  async function getEffectsWithLowerPotency(currentWorkflow, targetToken) {
-    // Find existing effects ending at same time or starting at same time having a lower potency than the current one.
-    const gazePotency = currentWorkflow.saveDC;
-    return (await getExistingEffectsWithPotency(currentWorkflow, targetToken))
-      .filter((data) => data.gazePotency < gazePotency)
-      .map((data) => data.effect);
-  }
+/**
+ * Returns existing effects having a lower potency.
+ * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
+ * @param {Token|TokenDocument} targetToken - The target for which to fetch effects.
+ * @returns Promise<{ActiveEffect[]}> existing active effects having a lower potency than the one to be applied.
+ */
+async function getEffectsWithLowerPotency(workflow, targetToken) {
+  // Find existing effects ending at same time or starting at same time having a lower potency than the current one.
+  const gazePotency = workflow.saveDC;
+  return (await getExistingEffectsWithPotency(workflow, targetToken))
+    .filter((data) => data.gazePotency < gazePotency)
+    .map((data) => data.effect);
+}
 
-  /**
-   * Returns the effects and their potency having the same name and ending at the same on the specified target.
-   * @param {MidiQOL.Workflow} currentWorkflow - The current midi-qol workflow.
-   * @param {Token5e} targetToken - The target for which to fetch effects.
-   * @returns Promise<{{effect: ActiveEffect, potency: number}[]}> List of effect and potency of similar effects ending at the same time.
-   */
-  async function getExistingEffectsWithPotency(currentWorkflow, targetToken) {
-    const dndv6 = foundry.utils.isNewerVersion(game.system.version, "6.0");
-    const effectName = dndv6
-      ? (await currentWorkflow.activity?.effects[0]?.getEffect())?.name
-      : currentWorkflow.activity?.effects[0]?.effect?.name;
-    if (!effectName) {
-      // Could not determine effect name, cannot validate existing effects
-      if (debug) {
-        console.warn(`${DEFAULT_ITEM_NAME} | Could not determine current activity associated effect name.`, {
-          currentWorkflow,
-        });
-      }
-      return [];
-    }
-    const currentTurn = game.combat?.current;
-    let anyExisting = false;
-    if (!currentTurn) {
-      // No current combat, allow any existing effects
-      anyExisting = true;
-    }
-    const targetTurn = currentTurn && game.combat?.turns?.findIndex((t) => t.tokenId === targetToken.id);
-    if (!targetTurn) {
-      // Target not in combat, allow any existing effects
-      anyExisting = true;
-    }
-
-    // Find existing effects ending at same time or starting at same time with their potency.
-    return targetToken.actor?.effects
-      ?.filter(
-        (ae) =>
-          ae.name === effectName &&
-          (anyExisting ||
-            targetTurn !== currentTurn?.turn ||
-            (ae.duration?.startRound === currentTurn?.round && ae.duration?.startTurn === currentTurn?.turn)),
-      )
-      .map((ae) => {
-        return { effect: ae, gazePotency: getGazePotency(ae) };
+/**
+ * Returns the effects and their potency having the same name and ending at the same on the specified target.
+ * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
+ * @param {Token|TokenDocument} targetToken - The target for which to fetch effects.
+ * @returns Promise<{{effect: ActiveEffect, potency: number}[]}> List of effect and potency of similar effects ending at the same time.
+ */
+async function getExistingEffectsWithPotency(workflow, targetToken) {
+  const dndv6 = foundry.utils.isNewerVersion(game.system.version, "6.0");
+  const effectName = dndv6
+    ? (await workflow.activity?.effects[0]?.getEffect())?.name
+    : workflow.activity?.effects[0]?.effect?.name;
+  if (!effectName) {
+    // Could not determine effect name, cannot validate existing effects
+    if (debug) {
+      console.warn(`${DEFAULT_ITEM_NAME} | Could not determine current activity associated effect name.`, {
+        workflow,
       });
+    }
+    return [];
+  }
+  const currentTurn = game.combat?.current;
+  let anyExisting = false;
+  if (!currentTurn) {
+    // No current combat, allow any existing effects
+    anyExisting = true;
+  }
+  // TODO patch for MidiQOL 14.9+
+  const targetTurn = currentTurn && game.combat?.turns?.findIndex((t) => t.tokenId === targetToken.id);
+  if (!targetTurn) {
+    // Target not in combat, allow any existing effects
+    anyExisting = true;
   }
 
-  /**
-   * Finds the potency of the specified gaze effect.
-   * @param {ActiveEffect} effect - The active effect for which to find its potency.
-   * @returns {number} the effect's potency or -1 if not found.
-   */
-  function getGazePotency(effect) {
-    const origin = fromUuidSync(effect.origin);
-    if (!(origin instanceof ActiveEffect) && !(origin instanceof Activity)) {
-      console.warn(`${DEFAULT_ITEM_NAME} | Missing or wrong effect origin.`, { effect });
-      return -1;
-    }
-    // TODO remove code for ActiveEffect origin and adjust code when dnd5e v6+ is the only versions supported
-    if (origin instanceof Activity) {
-      return origin.save?.dc?.value ?? -1;
-    }
-    const dndv6 = foundry.utils.isNewerVersion(game.system.version, "6.0");
-    if (dndv6) {
-      console.error(
-        `${DEFAULT_ITEM_NAME} | Effect origin is an ActiveEffect, but in dnd5e v6+ an Activity is expected.`,
-        { effect, origin },
-      );
-      return -1;
-    }
-    return (
-      origin.item?.system?.activities?.find((a) => a.effects.some((e) => e.effect?.uuid === effect.origin))?.save?.dc
-        ?.value ?? -1
-    );
+  // Find existing effects ending at same time or starting at same time with their potency.
+  return targetToken.actor?.effects
+    ?.filter(
+      (ae) =>
+        ae.name === effectName &&
+        (anyExisting ||
+          targetTurn !== currentTurn?.turn ||
+          (ae.duration?.startRound === currentTurn?.round && ae.duration?.startTurn === currentTurn?.turn)),
+    )
+    .map((ae) => {
+      return { effect: ae, gazePotency: getGazePotency(ae) };
+    });
+}
+
+/**
+ * Finds the potency of the specified gaze effect.
+ * @param {ActiveEffect} effect - The active effect for which to find its potency.
+ * @returns {number} the effect's potency or -1 if not found.
+ */
+function getGazePotency(effect) {
+  const origin = fromUuidSync(effect.origin);
+  if (!(origin instanceof ActiveEffect) && !(origin instanceof Activity)) {
+    console.warn(`${DEFAULT_ITEM_NAME} | Missing or wrong effect origin.`, { effect });
+    return -1;
   }
+  // TODO remove code for ActiveEffect origin and adjust code when dnd5e v6+ is the only versions supported
+  if (origin instanceof Activity) {
+    return origin.save?.dc?.value ?? -1;
+  }
+  const dndv6 = foundry.utils.isNewerVersion(game.system.version, "6.0");
+  if (dndv6) {
+    console.error(
+      `${DEFAULT_ITEM_NAME} | Effect origin is an ActiveEffect, but in dnd5e v6+ an Activity is expected.`,
+      { effect, origin },
+    );
+    return -1;
+  }
+  return (
+    origin.item?.system?.activities?.find((a) => a.effects.some((e) => e.effect?.uuid === effect.origin))?.save?.dc
+      ?.value ?? -1
+  );
 }

@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Read First!!!!
 // Adds a dice modifier to the base weapon damage when the conditions are met.
-// v1.3.0
+// v1.3.1
 // Author: Elwin#1410 based on WurstKorn version
 // Dependencies:
 //  - DAE
@@ -19,21 +19,31 @@
 //   to reroll 1 and 2 or min 3 depending on the rules version.
 // ###################################################################################################
 
-export async function greatWeaponFighting({ speaker, actor, token, character, item, args, scope, workflow, options }) {
-  const DEFAULT_ITEM_NAME = "Great Weapon Fighting";
-  const MODULE_ID = "midi-item-showcase-community";
-  const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
+const DEFAULT_ITEM_NAME = "Great Weapon Fighting";
 
-  if (!foundry.utils.isNewerVersion(globalThis?.elwinHelpers?.version ?? "1.1", "3.5.2")) {
+/**
+ * Validates if the required dependencies are met.
+ *
+ * @returns {boolean} True if the requirements are met, false otherwise.
+ */
+function checkDependencies() {
+  if (foundry.utils.isNewerVersion("3.5.11", globalThis?.elwinHelpers?.version ?? "1.1")) {
     const errorMsg = `${DEFAULT_ITEM_NAME} | ${game.i18n.localize("midi-item-showcase-community.ElwinHelpersRequired")}`;
     ui.notifications.error(errorMsg);
-    return;
+    return false;
   }
-
   const dependencies = ["dae", "midi-qol"];
   if (!elwinHelpers.requirementsSatisfied(DEFAULT_ITEM_NAME, dependencies)) {
+    return false;
+  }
+  return true;
+}
+
+export async function greatWeaponFighting({ speaker, actor, token, character, item, args, scope, workflow, options }) {
+  if (!checkDependencies()) {
     return;
   }
+  const debug = globalThis.elwinHelpers?.isDebugEnabled() ?? false;
 
   if (debug) {
     console.warn(
@@ -42,6 +52,7 @@ export async function greatWeaponFighting({ speaker, actor, token, character, it
       arguments,
     );
   }
+
   if (args[0].tag === "OnUse" && args[0].macroPass === "preDamageRollConfig") {
     if (
       scope.rolledItem.type !== "weapon" ||
@@ -74,18 +85,18 @@ export async function greatWeaponFighting({ speaker, actor, token, character, it
       },
     );
   }
+}
 
-  /**
-   * Adds modifiers to each die found in the received formula.
-   * @param {string} formula - formula in which to add a die modifiers.
-   * @param {object} data - data to replace values in the formula.
-   * @returns {string} the modified formula.
-   */
-  function addModifiers(formula, data, ...modifiers) {
-    const roll = new Roll(formula, data);
-    for (let die of roll.dice) {
-      die.modifiers.push(...modifiers);
-    }
-    return roll.dice.length ? roll.formula : formula;
+/**
+ * Adds modifiers to each die found in the received formula.
+ * @param {string} formula - formula in which to add a die modifiers.
+ * @param {object} data - data to replace values in the formula.
+ * @returns {string} the modified formula.
+ */
+function addModifiers(formula, data, ...modifiers) {
+  const roll = new Roll(formula, data);
+  for (let die of roll.dice) {
+    die.modifiers.push(...modifiers);
   }
+  return roll.dice.length ? roll.formula : formula;
 }

@@ -2,7 +2,7 @@
 // Author: Elwin#1410
 // Read First!!!!
 // Pulls the target towards the owner if the target is of the appropriate size and the attack hits.
-// v1.0.1
+// v1.0.2
 // Dependencies:
 //  - DAE
 //  - MidiQOL "on use" actor macro [postActiveEffects]
@@ -112,6 +112,7 @@ export async function harpoon({ speaker, actor, token, character, item, args, sc
  * @param {Token|TokenDocument} targetToken - Target token or token document.
  * @param {number} maxDist - Maximum distance to pull.
  * @param {number} maxPulledDist - Maximum distance the target can be pulled.
+ * @returns {Promise<void>} A promise that resolves when the operation is complete.
  */
 async function pullSuccessful(sourceToken, targetToken, maxDist, maxPulledDist, _) {
   const pulledDist = dnd5e.utils.convertLength(maxPulledDist, "ft", canvas.grid.units, { strict: false });

@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Produce Flame
 // Creates an AE that produces light and allows to hurl the flame on a creature ending the light effect.
-// v1.1.0
+// v1.1.1
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE [off]
@@ -84,7 +84,7 @@ export async function produceFlame({ speaker, actor, token, character, item, arg
 
   if (args[0].tag === "OnUse" && args[0].macroPass === "postActiveEffects") {
     if (scope.rolledActivity?.identifier === "cast") {
-      await handleOnUseCastPostActiveEffects(workflow);
+      await handleOnUseCastPostActiveEffects(workflow, debug);
     } else if (scope.rolledActivity?.identifier === "cast-and-hurl") {
       await handleOnUseCastAndHurlPostActiveEffects(workflow, debug);
     } else if (scope.rolledActivity?.identifier === "hurl-fire") {
@@ -103,8 +103,10 @@ export async function produceFlame({ speaker, actor, token, character, item, arg
  * Sets the automationOnly flag to false on the Hurl Fire activity.
  *
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
+ * @param {boolean} debug - Flag to indicate debug mode.
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
-async function handleOnUseCastPostActiveEffects(workflow) {
+async function handleOnUseCastPostActiveEffects(workflow, debug) {
   const hurlFireActivity = workflow.item.system.activities.find((a) => a.identifier === "hurl-fire");
   if (!hurlFireActivity) {
     if (debug) {
@@ -121,6 +123,8 @@ async function handleOnUseCastPostActiveEffects(workflow) {
  * on which the activation type of the activity has been changed to special.
  *
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
+ * @param {boolean} debug - Flag to indicate debug mode.
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
 async function handleOnUseCastAndHurlPostActiveEffects(workflow, debug) {
   const hurlFireActivity = workflow.item.system.activities.find((a) => a.identifier === "hurl-fire");

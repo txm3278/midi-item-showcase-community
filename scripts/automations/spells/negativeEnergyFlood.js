@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Negative Energy Flood
 // Applies the effect of the spell on the target.
-// v1.1.2
+// v1.1.3
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE [off]
@@ -86,7 +86,7 @@ export async function negativeEnergyFlood({ speaker, actor, token, character, it
     }
   } else if (args[0].tag === "OnUse" && args[0].macroPass === "preCompleted") {
     if (scope.rolledActivity?.identifier === "cast") {
-      await handleOnUsePreCompleted(workflow);
+      await handleOnUsePreCompleted(workflow, debug);
     }
   } else if (args[0] === "off") {
     await handleOffEffect(scope.lastArgValue, item);
@@ -124,8 +124,10 @@ function handleOnUsePreActiveEffects(workflow) {
  * If the target is an undead and the workflow is aborted, executes the Heal Undead activity.
  *
  * @param {MidiQOL.Workflow} workflow - The current midi-qol workflow.
+ * @param {boolean} debug - Flag to indicate debug mode.
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
-async function handleOnUsePreCompleted(workflow) {
+async function handleOnUsePreCompleted(workflow, debug) {
   if (!workflow.aborted || MidiQOL.raceOrType(workflow.targets.first()) !== "undead") {
     // Not an undead or not aborted do nothing.
     return false;
@@ -147,6 +149,7 @@ async function handleOnUsePreCompleted(workflow) {
  *
  * @param {object} lastArg - The last argument value.
  * @param {Item} sourceItem - The Negative Energy Flood item.
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
 async function handleOffEffect(lastArg, sourceItem) {
   if (

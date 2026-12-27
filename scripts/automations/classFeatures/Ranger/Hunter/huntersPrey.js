@@ -2,7 +2,7 @@
 // Ranger - Hunter - Hunter's Prey
 // Allows to choose between the Colossus Slayer or Horde Breaker on short or long and applies an AE
 // that provides the benefits of the choice.
-// v1.0.1
+// v1.0.2
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE [each]
@@ -136,7 +136,8 @@ async function handleOnUsePostRollFinished(actor, token, workflow, scope, debug)
     return;
   }
 
-  if (workflow.inCombat && game.combat?.combatant?.token.uuid !== token.document?.uuid) {
+  // TODO revise after MidiQOL 14.9+
+  if (workflow.inCombat && game.combat?.combatant?.token.uuid !== (token.uuid ?? token.document?.uuid)) {
     // Not the attacker's turn, do nothing
     return;
   }
@@ -149,7 +150,8 @@ async function handleOnUsePostRollFinished(actor, token, workflow, scope, debug)
   }
 
   // Add current attacked targets even for non weapon or Horde Breaker attack
-  huntersPreyTurn.targets = [...new Set(huntersPreyTurn.targets).union(workflow.targets.map((t) => t.document.uuid))];
+  // TODO revise after MidiQOL 14.9+
+  huntersPreyTurn.targets = [...new Set(huntersPreyTurn.targets).union(workflow.targets.map((t) => t.uuid ?? t.document.uuid))];
   await actor.setFlag(MODULE_ID, "huntersPreyTurn", huntersPreyTurn);
 
   if (scope.rolledItem?.type !== "weapon" || scope.rolledItem.getFlag(MODULE_ID, "hordeBreakerExtraAttack")) {
@@ -321,7 +323,7 @@ async function handleOnUseHordeBreakerPostActiveEffects(actor, token, workflow, 
 /**
  * Presents a dialog to choose if the Horde Breaker should be used.
  * @param {Activity} activity - The Horde Breaker activity.
- * @returns {boolean} true if the Horde Breaker should be used.
+ * @returns Promise<{boolean}> true if the Horde Breaker should be used.
  */
 async function showDialog(activity) {
   return foundry.applications.api.DialogV2.confirm({

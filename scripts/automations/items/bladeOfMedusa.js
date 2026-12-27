@@ -1,7 +1,7 @@
 // ##################################################################################################
 // Author: Elwin#1410
 // Applies the Medusa effect to the attacker or target depending on the attack roll.
-// v1.0.0
+// v1.0.1
 // Dependencies:
 //  - DAE [on]
 //  - Times Up (if Foundry version < v14)
@@ -113,7 +113,7 @@ export async function bladeOfMedusa({ speaker, actor, token, character, item, ar
  * @param {Token} token - The token associated with the current actor.
  * @param {object} scope - The midi-qol macro call scope object.
  * @param {boolean} debug - Flag to indicate debug mode.
- * @returns {Promise<void>}
+ * @returns {Promise<void>} a promise that resolves when function is complete.
  */
 async function handleOnUsePostActiveEffects(workflow, token, scope, debug) {
   const effectTriggeredOnTarget =
@@ -152,9 +152,12 @@ async function handleOnUsePostActiveEffects(workflow, token, scope, debug) {
     console.error(`${DEFAULT_ITEM_NAME} | Missing activity "medusa-effect".`, { sourceItem: scope.rolledItem });
     return;
   }
+  // TODO revise when MidiQOL 14.9+
+  const targetUuid = target.uuid ?? target.document?.uuid;
+  const tokenUuid = token.uuid ?? token.document?.uuid;
   const config = {
     midiOptions: {
-      targetUuids: [effectTriggeredOnTarget ? workflow.hitTargets.first().document.uuid : token.document.uuid],
+      targetUuids: [effectTriggeredOnTarget ? targetUuid : tokenUuid],
     },
   };
   // Register hook to apply medusa effect after roll is complete

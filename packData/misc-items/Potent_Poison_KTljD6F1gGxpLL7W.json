@@ -249,7 +249,7 @@
           "affects": {
             "choice": false,
             "count": "",
-            "type": ""
+            "type": "self"
           },
           "override": false,
           "prompt": false

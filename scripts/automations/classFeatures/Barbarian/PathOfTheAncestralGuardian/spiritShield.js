@@ -5,7 +5,7 @@
 // on the raging barbarian when a visible creature within range is damaged to allow him to use the feature
 // to reduce the target's damage.
 // If Vengeful Ancestors is present and the Barbarian has the appropriate level, it is triggered on the attacker.
-// v4.5.0
+// v4.5.1
 // Dependencies:
 //  - DAE [on][off]
 //  - Times Up (if Foundry version < v14)
@@ -350,7 +350,7 @@ async function activateThirdPartyReactionEffect(sourceActor, activate, sourceIte
     rageChanges.push({
       key: `flags.${MODULE_ID}.spiritShield.tokenUuid`,
       mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-      value: sourceToken.document.uuid,
+      value: sourceToken.uuid ?? sourceToken.document.uuid,
       priority: 20,
     });
     await sourceActor.updateEmbeddedDocuments("ActiveEffect", [{ _id: rageEffect.id, changes: rageChanges }]);

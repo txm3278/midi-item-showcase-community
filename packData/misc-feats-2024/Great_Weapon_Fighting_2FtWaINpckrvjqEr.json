@@ -9,20 +9,38 @@
       "origin": null,
       "_id": "HbxULptV9VroqWfp",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "ItemMacro,preDamageRollConfig",
-          "priority": 150
-        }
-      ],
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.features.greatWeaponFighting,preDamageRollConfig",
+            "priority": 150,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "NVKXsYnrgvPjRsAL",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -39,9 +57,7 @@
           "specialDuration": []
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -64,6 +80,9 @@
           "statuses": []
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!2FtWaINpckrvjqEr.HbxULptV9VroqWfp"
     }
   ],
@@ -87,7 +106,7 @@
       "rules": "2024",
       "revision": 1
     },
-    "advancement": [],
+    "advancement": {},
     "cover": null,
     "crewed": false,
     "enchant": {},
@@ -106,11 +125,7 @@
     }
   },
   "flags": {
-    "dnd5e": {
-      "riders": {
-        "activity": []
-      }
-    },
+    "dnd5e": {},
     "walledtemplates": {
       "wallsBlock": "globalDefault",
       "wallRestriction": "globalDefault",

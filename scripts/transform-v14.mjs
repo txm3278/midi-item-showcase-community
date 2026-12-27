@@ -26,7 +26,7 @@ function transformItem(item) {
         effect.flags.dae.specialDuration = normalized.specialDuration;
         changed = true;
       }
-      if (effect.flags.dae?.showIcon === true) {
+      if (effect.flags.dae?.showIcon === true && !effect.system?.showIcon) {
         insertPropAfterInPlace(effect, "changes", "showIcon", 2);
         changed = true;
       }

@@ -1,10 +1,102 @@
 release
-
-New 2014:
+Update 2014:
+- Absorbing Tattoo, Acid
+- Absorbing Tattoo, Cold
+- Absorbing Tattoo, Fire
+- Absorbing Tattoo, Force
+- Absorbing Tattoo, Lightning
+- Absorbing Tattoo, Necrotic
+- Absorbing Tattoo, Poison
+- Absorbing Tattoo, Psychic
+- Absorbing Tattoo, Radiant
+- Absorbing Tattoo, Thunder
+- Ancestral Protectors
+- Arms of the Astral Self
+- Arrow-Catching Shield
+- Awakened Astral Self
 - Belt of Dwarvenkind
-- Blade of Medusa (factory)
-- Harpoon (Merrow)
+- Bend Space
+- Blade of Medusa
+- Body of the Astral Self
+- Clockwork Amulet
+- Corpse Slayer Weapon
+- Dagger of Venom
+- Drow Poison
+- Eversmoking Bottle
+- Fighting Style: Great Weapon Fighting
+- Flame Tongue Greatsword
+- Flame Tongue Longsword
+- Flame Tongue Rapier
+- Flame Tongue Scimitar
+- Flame Tongue Shortsword
+- Flames of Phlegethos
+- Gift of the Metallic Dragon
+- Great Weapon Master
+- Guarded Mind
+- Guardian Emblem
+- Harpoon
+- Healer
+- Ki
+- Limited Magic Immunity
+- Moon-Touched Greatsword
+- Moon-Touched Longsword
+- Moon-Touched Rapier
+- Moon-Touched Scimitar
+- Moon-Touched Shortsword
+- Negative Energy Tether
+- Oathbow
+- Petrifying Gaze
+- Planar Warrior
+- Poison, Basic (vial)
+- Poisoner
+- Potent Poison
+- Produce Flame
+- Psionic Power
+- Psionic Shield
+- Purple Worm Poison
+- Serpent Venom
+- Sharpshooter
+- Shield of Missile Attraction
+- Spirit Shield
+- Steady Aim
+- Sun Blade
+- Tasha’s Mind Whip
+- Telekinetic Adept
+- Unwavering Mark
+- Vigilant Guardian
+- Warding Flare
+- Wyvern Poison
 
-New 2024:
+Update 2024:
+- Arms of the Astral Self
+- Arrow-Catching Shield
+- Awakened Astral Self
 - Belt of Dwarvenkind
-- Harpoon (Merrow)
+- Body of the Astral Self
+- Cloak of Billowing (Stranger Things)
+- Clockwork Amulet
+- Dagger of Venom
+- Deathdance
+- Eversmoking Bottle
+- Flame Tongue
+- Great Weapon Fighting
+- Harpoon
+- Hunter’s Prey
+- Lolth’s Sting
+- Monk’s Focus
+- Oathbow
+- Petrifying Gaze
+- Poison, Basic
+- Poisoner
+- Potent Poison
+- Produce Flame
+- Purple Worm Poison
+- Serpent Venom
+- Sharpshooter
+- Shield of Missile Attraction
+- Steady Aim
+- Sun Blade
+- Superior Hunter’s Prey
+- Ulcrun
+- Warding Flare
+- Wyvern Poison

@@ -5,25 +5,12 @@
   "effects": [
     {
       "_id": "kNzSxJ8OjrSbindN",
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.spiritShield,postActiveEffects",
-          "priority": 20
-        },
-        {
-          "key": "macro.execute",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.spiritShield",
-          "priority": 20
-        }
-      ],
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "origin": null,
       "tint": "#ffffff",
@@ -65,9 +52,7 @@
           "wallsBlock": "system"
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         }
       },
       "name": "Spirit Shield",
@@ -75,8 +60,46 @@
       "statuses": [],
       "img": "icons/magic/defensive/shield-barrier-flaming-diamond-teal-purple.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.classFeatures.spiritShield,postActiveEffects",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "6FrIFasStJdbGgIm",
+            "conditions": "{}",
+            "replacement": ""
+          },
+          {
+            "key": "macro.execute",
+            "value": "function.MISC.macros.classFeatures.spiritShield",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "kLa6wRCIb45exlvr",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!GJMX3U08gcJqvkeO.kNzSxJ8OjrSbindN"
     },
     {
@@ -85,18 +108,11 @@
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": null
+        "expiry": null,
+        "expired": false
       },
       "disabled": true,
       "_id": "ca75UjEzNsyVf6kH",
-      "changes": [
-        {
-          "key": "flags.midi-qol.onUseMacroName",
-          "mode": 0,
-          "value": "function.MISC.macros.classFeatures.spiritShield,tpr.isDamaged|ignoreSelf=true;post=true;canSee=true",
-          "priority": 20
-        }
-      ],
       "description": "",
       "transfer": true,
       "statuses": [],
@@ -129,9 +145,7 @@
           "wallsBlock": "system"
         },
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "core": {
           "overlay": false
@@ -140,8 +154,36 @@
       "tint": "#ffffff",
       "img": "icons/magic/defensive/shield-barrier-flaming-diamond-teal-purple.webp",
       "type": "base",
-      "system": {},
+      "system": {
+        "changes": [
+          {
+            "key": "flags.midi-qol.onUseMacroName",
+            "value": "function.MISC.macros.classFeatures.spiritShield,tpr.isDamaged|ignoreSelf=true;post=true;canSee=true",
+            "priority": 20,
+            "type": "custom",
+            "phase": "initial",
+            "_id": "AjT0gUW2f5vY5C9T",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "sort": 0,
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!GJMX3U08gcJqvkeO.ca75UjEzNsyVf6kH"
     },
     {
@@ -151,20 +193,38 @@
       "transfer": false,
       "_id": "4t0ysYqzVQdEPX1K",
       "type": "base",
-      "system": {},
-      "changes": [
-        {
-          "key": "flags.dae.spiritShieldPreventedDmg",
-          "mode": 5,
-          "value": "@utilityRollTotal",
-          "priority": 20
-        }
-      ],
+      "system": {
+        "changes": [
+          {
+            "key": "flags.dae.spiritShieldPreventedDmg",
+            "value": "@utilityRollTotal",
+            "priority": 20,
+            "type": "override",
+            "phase": "initial",
+            "_id": "83tracidOYiLPkMe",
+            "conditions": "{}",
+            "replacement": ""
+          }
+        ],
+        "origin": {
+          "item": null,
+          "actor": null,
+          "behavior": null,
+          "effect": null,
+          "message": null
+        },
+        "rider": {
+          "statuses": []
+        },
+        "conditions": "{}",
+        "magical": false
+      },
       "disabled": false,
       "duration": {
         "value": null,
         "units": "seconds",
-        "expiry": "turnEnd"
+        "expiry": "turnEnd",
+        "expired": false
       },
       "description": "",
       "tint": "#ffffff",
@@ -172,9 +232,7 @@
       "sort": 0,
       "flags": {
         "dnd5e": {
-          "riders": {
-            "statuses": []
-          }
+          "riders": {}
         },
         "dae": {
           "enableCondition": "",
@@ -194,6 +252,9 @@
           "overlay": false
         }
       },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
       "_key": "!items.effects!GJMX3U08gcJqvkeO.4t0ysYqzVQdEPX1K"
     }
   ],
@@ -271,7 +332,7 @@
   },
   "system": {
     "description": {
-      "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\n<h3>Requires:</h3>\n<ul>\n   <li>Times-up</li>\n   <li>Elwin Helpers (Enable in Settings)</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This feature has a passive effect that unsuspends a third party reaction effect when the Rage item is activated.<br>It is also a reaction item that gets triggered by the third party reaction effect when appropriate.</p><p><strong>Note:</strong> A Rage item which adds a Rage effect when activated must be configured, A scale dice value must be configured on the 'Path of the Ancestral Guardian' subclass, its data value should resolve to '@scale.ancestral-guardian.spirit-shield'.<br>RAW the target should be 'Creature', but use 'Ally' to trigger reaction on allies only.</p>\n</details>",
+      "value": "<em>Replace this with a proper description.</em>\n<details>\n<summary>Credits and Instructions</summary>\n<h2>Made by Elwin</h2>\n<h3>Requires:</h3>\n<ul>\n   <li>Times-up (less than v14)</li>\n   <li>Elwin Helpers (Enable in Settings)</li>\n</ul>\n<p><strong>Usage:</strong></p>\n<p>This feature has a passive effect that unsuspends a third party reaction effect when the Rage item is activated.<br>It is also a reaction item that gets triggered by the third party reaction effect when appropriate.</p><p><strong>Note:</strong> A Rage item which adds a Rage effect when activated must be configured, A scale dice value must be configured on the 'Path of the Ancestral Guardian' subclass, its data value should resolve to '@scale.ancestral-guardian.spirit-shield'.<br>RAW the target should be 'Creature', but use 'Ally' to trigger reaction on allies only.</p>\n</details>",
       "chat": ""
     },
     "source": {
@@ -376,12 +437,14 @@
           "targets": []
         },
         "description": {
-          "chatFlavor": ""
+          "chatFlavor": "",
+          "value": ""
         },
         "duration": {
           "units": "inst",
           "concentration": false,
-          "override": false
+          "override": false,
+          "expiry": null
         },
         "effects": [
           {
@@ -389,7 +452,8 @@
             "level": {
               "min": null,
               "max": null
-            }
+            },
+            "uuid": null
           }
         ],
         "range": {
@@ -402,7 +466,8 @@
           "template": {
             "contiguous": false,
             "units": "ft",
-            "type": ""
+            "type": "",
+            "stationary": false
           },
           "affects": {
             "choice": false,
@@ -427,6 +492,7 @@
         "useConditionText": "reaction === \"tpr.isDamaged\"",
         "effectConditionText": "",
         "name": "Reaction",
+        "img": "",
         "midiProperties": {
           "identifier": "reaction",
           "otherActivityCompatible": false,
@@ -441,6 +507,9 @@
           "triggeredActivityRollAs": "self",
           "triggeredActivityConsume": true,
           "triggeredActivityConfigure": true,
+          "followUp": false,
+          "followUpTargets": "default",
+          "followUpCondition": "",
           "autoConsume": false,
           "forceConsumeDialog": "default",
           "forceRollDialog": "default",
@@ -451,12 +520,14 @@
           "rollMode": "default",
           "chooseEffects": false,
           "toggleEffect": false,
+          "targetMustBeSeen": false,
           "removeChatButtons": "default",
           "magicEffect": false,
           "magicDamage": false,
           "noConcentrationCheck": false,
           "skipConcentrationCheck": false,
-          "autoCEEffects": "default"
+          "autoCEEffects": "default",
+          "statuses": []
         },
         "visibility": {
           "level": {
@@ -468,8 +539,10 @@
           "requireIdentification": false,
           "requireMagic": false
         },
+        "behaviors": [],
         "flags": {},
         "useConditionReason": "",
+        "otherActivityId": null,
         "macroData": {
           "name": "",
           "command": ""
@@ -488,7 +561,31 @@
           "preRemoveConditionText": "",
           "postRemoveConditionText": ""
         },
-        "otherActivityId": "none",
+        "regionBehavior": {
+          "enabled": false,
+          "dispositionFilter": -1,
+          "excludeSource": true,
+          "oncePerTurn": true,
+          "wallRestriction": "none",
+          "regionVisibility": 2,
+          "attachToken": "default",
+          "moveDistance": 0,
+          "moveDirection": "away",
+          "moveTiming": "start",
+          "templateOrigin": "default",
+          "rules": []
+        },
+        "regionLight": {
+          "enabled": false,
+          "dim": 0,
+          "bright": 0,
+          "color": null,
+          "alpha": 0.5,
+          "luminosity": 0.5,
+          "animationType": "",
+          "animationSpeed": 5,
+          "animationIntensity": 5
+        },
         "otherActivityAsParentType": true
       }
     },
@@ -499,7 +596,7 @@
       "items": [],
       "repeatable": false
     },
-    "advancement": []
+    "advancement": {}
   },
   "_id": "GJMX3U08gcJqvkeO",
   "_key": "!items!GJMX3U08gcJqvkeO"
