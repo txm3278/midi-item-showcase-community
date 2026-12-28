@@ -2,7 +2,7 @@
 // Author: Elwin#1410
 // Read First!!!!
 // Applies the proper AE depending on the save result.
-// v1.2.2
+// v1.2.3
 // Dependencies:
 //  - DAE [off]
 //  - Times up (if Foundry version < v14)
@@ -127,7 +127,7 @@ export async function petrifyingGaze({ speaker, actor, token, character, item, a
         "times-up:expired",
         "times-up:turnEnd",
         "duration-expired:updateWorldTime",
-        "duration-expired:turnEnd",
+        "duration-expired:targetEnd",
       ].includes(foundry.utils.getProperty(scope.lastArgValue, "expiry-reason"))
     ) {
       // Only activate saving throw when effect expires normally
