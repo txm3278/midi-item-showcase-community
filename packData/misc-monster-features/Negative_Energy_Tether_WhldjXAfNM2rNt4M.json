@@ -402,8 +402,8 @@
       "name": "Negative Energy Tether",
       "origin": null,
       "duration": {
-        "value": 1,
-        "units": "rounds",
+        "value": null,
+        "units": "seconds",
         "expiry": "turnStart",
         "expired": false
       },
@@ -497,8 +497,8 @@
       "name": "Negative Energy Tether",
       "origin": null,
       "duration": {
-        "value": 1,
-        "units": "rounds",
+        "value": null,
+        "units": "seconds",
         "expiry": "turnStart",
         "expired": false
       },

@@ -3,7 +3,7 @@
 // Rerolls ones on fire damage spells. It also adds a flame effect that sheds light on the caster when
 // a spell with fire damage is cast and an aura effect that allows to damage any creature within 5' hitting him
 // with a melee attack.
-// v3.3.6
+// v3.3.7
 // Author: Elwin#1410
 // Dependencies:
 //  - DAE
@@ -277,6 +277,9 @@ async function promptActivateFlamesAndOrRerollDice(sourceItem, diceToReroll, rer
         label: "Cancel",
       },
     ],
+    render: (event, dialog) => {
+      dialog.element.style.minWidth = "435px";
+    },
   });
   return dataset ?? { activateFlames: undefined, rerollDice: undefined };
 }
@@ -326,7 +329,7 @@ function getFlamesEffectData(sourceItem) {
       {
         key: "flags.midi-qol.onUseMacroName",
         mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-        value: `ItemMacro.${sourceItem.uuid},isDamaged`,
+        value: `function.MISC.macros.features.flamesOfPhlegethos,isDamaged`,
         priority: "20",
       },
       {

@@ -84,7 +84,7 @@
           "chatFlavor": ""
         },
         "duration": {
-          "units": "inst",
+          "units": "spec",
           "concentration": false,
           "override": false
         },
@@ -218,7 +218,7 @@
           "chatFlavor": ""
         },
         "duration": {
-          "units": "inst",
+          "units": "spec",
           "concentration": false,
           "override": false
         },
@@ -372,8 +372,8 @@
       ],
       "disabled": false,
       "duration": {
-        "value": 1,
-        "units": "rounds",
+        "value": null,
+        "units": "seconds",
         "expiry": "turnStart"
       },
       "description": "",
