@@ -39,8 +39,8 @@
         "type": "module",
         "manifest": "https://gitlab.com/tposney/midi-qol/raw/v12dnd4/package/module.json",
         "compatibility": {
-          "minimum": "14.6.15",
-          "verified": "14.6.15",
+          "minimum": "14.7.5",
+          "verified": "14.7.5",
           "maximum": "14.7.99"
         }
       }
